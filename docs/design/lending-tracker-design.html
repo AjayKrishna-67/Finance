@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Vishwa app design</title>
+<link href="https://fonts.googleapis.com/css2?family=Anek+Latin:wdth,wght@75..125,300..800&display=swap" rel="stylesheet">
+<style>
+@page { size: 1896px 2230px; margin: 0; }
+* { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+html, body { margin: 0; background: #FFFFFF; }
+body { font-family: 'Anek Latin', system-ui, sans-serif; color: #1A2250; }
+.sheet { width: 1896px; height: 2230px; box-sizing: border-box; padding: 56px; overflow: hidden; }
+.head { height: 110px; }
+.head h1 { margin: 0; font-size: 44px; line-height: 50px; font-weight: 700; }
+.head p { margin: 6px 0 0; font-size: 20px; line-height: 28px; color: #4A5273; }
+.grid { display: grid; grid-template-columns: repeat(4, 410px); column-gap: 48px; row-gap: 48px; }
+.cell { height: 980px; display: flex; flex-direction: column; }
+.cell > h2 { margin: 0; height: 44px; font-size: 24px; line-height: 32px; font-weight: 700; }
+.phone { width: 390px; height: 844px; border: 10px solid #1A2250; border-radius: 36px; overflow: hidden; background: #1A2250; }
+.caption { margin: 12px 0 0; font-size: 16px; line-height: 22px; color: #4A5273; }
+.notes { height: 980px; box-sizing: border-box; padding: 44px 0 0; }
+.notes h2 { margin: 0 0 14px; font-size: 24px; line-height: 32px; font-weight: 700; }
+.notes li { margin: 0 0 14px; font-size: 17px; line-height: 25px; }
+.notes ul { margin: 0; padding: 0 0 0 20px; }
+.notes h2.second { margin-top: 26px; }
+.notes li { margin: 0 0 10px; }
+.when { margin: 12px 0 6px; font-size: 14px; line-height: 20px; font-weight: 600; color: #4A5273; }
+.msg { padding: 12px 16px; border-radius: 16px; background: #F3F6F2; border: 1px solid #D3DBD6; font-size: 14px; line-height: 20px; color: #4A5273; }
+.msg .top { display: flex; justify-content: space-between; font-size: 13px; color: #5E6787; }
+.msg .top span { display: flex; align-items: center; gap: 8px; }
+.msg i { width: 16px; height: 16px; border-radius: 4px; background: #1A2250; }
+.msg b { display: block; margin-top: 4px; font-size: 16px; line-height: 22px; font-weight: 700; color: #1A2250; }
+.screen a { color: #1A2250; text-decoration: none; }
+.screen button, .screen input { font-family: inherit; }
+.screen input::placeholder { color: #5E6787; opacity: 1; }
+.amt { font-stretch: 82%; font-weight: 700; font-variant-numeric: tabular-nums; }
+.led { border-collapse: separate; border-spacing: 0; overflow: clip; background: #FCFDFB; border: 1px solid #C9D8E4; border-radius: 14px; }
+.led tbody tr:last-child th, .led tbody tr:last-child td { border-bottom: 0; }
+</style>
+</head>
+<body>
+<main class="sheet">
+  <header class="head">
+    <h1>Vishwa app design</h1>
+    <p>Lending tracker for your phone. Seven screens. 17 Dec 2026.</p>
+  </header>
+  <div class="grid">
+
+  <section class="cell">
+    <h2>1 Home</h2>
+    <div class="phone"><div class="screen"><div style="width: 390px; height: 844px; box-sizing: border-box; background: #EEF3EC; color: #1A2250; font-family: 'Anek Latin', system-ui, sans-serif; display: flex; flex-direction: column; overflow: hidden">
+  <div style="padding: 28px 20px 0; display: flex; align-items: center; justify-content: space-between; gap: 12px">
+    <div style="display: flex; align-items: center; gap: 10px">
+      <div aria-hidden="true" style="width: 36px; height: 36px; border-radius: 10px; background: #1A2250; color: #FCFDFB; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px">
+        <span style="font-size: 17px; line-height: 15px; font-weight: 800; font-stretch: 80%; letter-spacing: 0.02em">VS</span>
+        <span style="width: 18px; height: 5px; box-sizing: border-box; border-top: 1.5px solid #7FD6C2; border-bottom: 1.5px solid #7FD6C2"></span>
+      </div>
+      <h1 style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 700">Vishwa</h1>
+    </div>
+    <button type="button" style="height: 44px; padding: 0 16px; border-radius: 22px; border: 1.5px solid #1A2250; background: transparent; color: #1A2250; font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 8px">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      Add person
+    </button>
+  </div>
+
+  <div style="margin: 14px 20px 0; padding: 20px; border-radius: 20px; background: #1A2250; color: #FCFDFB; display: flex; flex-direction: column">
+    <div style="font-size: 15px; line-height: 20px; color: #D5DBF0">Total balance to collect</div>
+    <div class="amt" style="font-size: 46px; line-height: 50px; margin-top: 2px">₹1,84,500</div>
+    <div role="img" aria-label="59 percent of the money given has come back" style="margin-top: 14px; height: 10px; border-radius: 5px; background: #3A4585; display: flex">
+      <div style="width: 59%; border-radius: 5px; background: #7FD6C2"></div>
+    </div>
+    <div style="margin-top: 14px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+      <div>
+        <div style="font-size: 13px; line-height: 18px; color: #D5DBF0">Got back</div>
+        <div class="amt" style="font-size: 20px; line-height: 26px; color: #7FD6C2">₹2,65,500</div>
+      </div>
+      <div>
+        <div style="font-size: 13px; line-height: 18px; color: #D5DBF0">Total given</div>
+        <div class="amt" style="font-size: 20px; line-height: 26px">₹4,50,000</div>
+      </div>
+    </div>
+  </div>
+
+  <label style="margin: 16px 20px 0; height: 48px; box-sizing: border-box; border-radius: 12px; background: #FCFDFB; border: 1px solid #C5CFC8; display: flex; align-items: center; gap: 10px; padding: 0 14px; color: #5E6787">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+    <input type="search" placeholder="Search name or phone" aria-label="Search name or phone" style="flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font-size: 15px; color: #1A2250">
+  </label>
+
+  <div style="margin: 12px 20px 0; display: flex; gap: 8px">
+    <button type="button" aria-pressed="true" style="height: 44px; padding: 0 16px; border-radius: 22px; border: 1.5px solid #1A2250; background: #1A2250; color: #FCFDFB; font-size: 15px; font-weight: 600">All 5</button>
+    <button type="button" aria-pressed="false" style="height: 44px; padding: 0 16px; border-radius: 22px; border: 1.5px solid #B9C4BC; background: #FCFDFB; color: #1A2250; font-size: 15px; font-weight: 500">Pending 4</button>
+    <button type="button" aria-pressed="false" style="height: 44px; padding: 0 16px; border-radius: 22px; border: 1.5px solid #B9C4BC; background: #FCFDFB; color: #1A2250; font-size: 15px; font-weight: 500">Settled 1</button>
+  </div>
+
+  <div style="margin: 12px 20px 0; background: #FCFDFB; border: 1px solid #D3DBD6; border-radius: 16px; overflow: hidden; display: flex; flex-direction: column">
+    <div style="height: 26px; box-sizing: border-box; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; font-size: 12px; line-height: 16px; color: #5E6787; border-bottom: 1px solid #DDE5DF"><span>Person</span><span>Balance to collect</span></div>
+    <div style="height: 66px; box-sizing: border-box; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid #DDE5DF">
+      <div style="min-width: 0; display: flex; flex-direction: column; gap: 2px">
+        <div style="font-size: 17px; line-height: 22px; font-weight: 600">Abdul Rahim</div>
+        <div style="font-size: 13px; line-height: 18px; color: #5E6787">Last paid 28 Nov</div>
+      </div>
+      <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 4px">
+        <div class="amt" style="font-size: 19px; line-height: 22px">₹44,500</div>
+        <div style="font-size: 12px; line-height: 16px; font-weight: 600; padding: 2px 8px; border-radius: 10px; background: #F6D9CB; color: #7A2A00">5 days late</div>
+      </div>
+    </div>
+    <div style="height: 66px; box-sizing: border-box; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid #DDE5DF">
+      <div style="min-width: 0; display: flex; flex-direction: column; gap: 2px">
+        <div style="font-size: 17px; line-height: 22px; font-weight: 600">Meena S.</div>
+        <div style="font-size: 13px; line-height: 18px; color: #5E6787">Last paid 17 Nov</div>
+      </div>
+      <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 4px">
+        <div class="amt" style="font-size: 19px; line-height: 22px">₹60,000</div>
+        <div style="font-size: 12px; line-height: 16px; font-weight: 600; padding: 2px 8px; border-radius: 10px; background: #FBE3B5; color: #6B3A00">Due today</div>
+      </div>
+    </div>
+    <a style="height: 66px; box-sizing: border-box; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid #DDE5DF; color: #1A2250">
+      <div style="min-width: 0; display: flex; flex-direction: column; gap: 2px">
+        <div style="font-size: 17px; line-height: 22px; font-weight: 600">Ravi Kumar</div>
+        <div style="font-size: 13px; line-height: 18px; color: #5E6787">Last paid 14 Dec</div>
+      </div>
+      <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 4px">
+        <div class="amt" style="font-size: 19px; line-height: 22px">₹30,000</div>
+        <div style="font-size: 13px; line-height: 18px; color: #5E6787">Due 20 Dec</div>
+      </div>
+    </a>
+    <div style="height: 66px; box-sizing: border-box; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid #DDE5DF">
+      <div style="min-width: 0; display: flex; flex-direction: column; gap: 2px">
+        <div style="font-size: 17px; line-height: 22px; font-weight: 600">Lakshmi Stores</div>
+        <div style="font-size: 13px; line-height: 18px; color: #5E6787">Last paid 2 Dec</div>
+      </div>
+      <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 4px">
+        <div class="amt" style="font-size: 19px; line-height: 22px">₹50,000</div>
+        <div style="font-size: 13px; line-height: 18px; color: #5E6787">Due 2 Jan</div>
+      </div>
+    </div>
+    <div style="height: 66px; box-sizing: border-box; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px">
+      <div style="min-width: 0; display: flex; flex-direction: column; gap: 2px">
+        <div style="font-size: 17px; line-height: 22px; font-weight: 600">Joseph</div>
+        <div style="font-size: 13px; line-height: 18px; color: #5E6787">Last paid 30 Nov</div>
+      </div>
+      <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 4px">
+        <div class="amt" style="font-size: 19px; line-height: 22px; color: #5E6787">₹0</div>
+        <div style="font-size: 12px; line-height: 16px; font-weight: 700; letter-spacing: 0.04em; padding: 1px 8px; border-radius: 4px; border: 1.5px solid #0A6B5C; color: #0A6B5C; transform: rotate(-4deg)">Settled</div>
+      </div>
+    </div>
+  </div>
+
+  <nav aria-label="Main" style="margin-top: auto; height: 64px; box-sizing: border-box; background: #FCFDFB; border-top: 1px solid #D3DBD6; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr))">
+    <a aria-current="page" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #1A2250; font-size: 12px; line-height: 16px; font-weight: 700; border-top: 3px solid #1A2250">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.6c2.4.2 4 1.7 4.5 4.4"/></svg>
+      People
+    </a>
+    <a style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #5E6787; font-size: 12px; line-height: 16px; font-weight: 500">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 16h6"/></svg>
+      Excel and backup
+    </a>
+    <a style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #5E6787; font-size: 12px; line-height: 16px; font-weight: 500">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>
+      Settings
+    </a>
+  </nav>
+</div></div></div>
+    <p class="caption">All people and the total. The amount beside each name is the balance to collect. Late people come first.</p>
+  </section>
+
+  <section class="cell">
+    <h2>2 Person</h2>
+    <div class="phone"><div class="screen"><div style="width: 390px; height: 844px; box-sizing: border-box; background: #EEF3EC; color: #1A2250; font-family: 'Anek Latin', system-ui, sans-serif; display: flex; flex-direction: column; overflow: hidden">
+  <div style="padding: 28px 8px 0 8px; display: flex; align-items: center; gap: 4px">
+    <a aria-label="Back to people" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #1A2250">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+    </a>
+    <div style="flex: 1; min-width: 0">
+      <h1 style="margin: 0; font-size: 22px; line-height: 26px; font-weight: 700">Ravi Kumar</h1>
+      <div style="font-size: 14px; line-height: 20px; color: #5E6787">98765 43210</div>
+    </div>
+    <button type="button" aria-label="Edit or delete this person" style="width: 44px; height: 44px; padding: 0; border: 0; background: transparent; color: #1A2250; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="12" cy="19" r="1.9"/></svg></button>
+  </div>
+
+  <div style="margin: 14px 20px 0; padding: 18px; border-radius: 20px; background: #FCFDFB; border: 1px solid #D3DBD6; display: flex; flex-direction: column">
+    <div style="font-size: 14px; line-height: 20px; color: #5E6787">Balance to collect</div>
+    <div class="amt" style="font-size: 42px; line-height: 46px; color: #B3440B">₹30,000</div>
+    <div role="img" aria-label="40 percent of the money given has been paid back" style="margin-top: 12px; height: 8px; border-radius: 4px; background: #E1E8E2; display: flex">
+      <div style="width: 40%; border-radius: 4px; background: #0A6B5C"></div>
+    </div>
+    <div style="margin-top: 12px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+      <div>
+        <div style="font-size: 13px; line-height: 18px; color: #5E6787">Paid back</div>
+        <div class="amt" style="font-size: 18px; line-height: 24px; color: #0A6B5C">₹20,000</div>
+      </div>
+      <div>
+        <div style="font-size: 13px; line-height: 18px; color: #5E6787">Total given</div>
+        <div class="amt" style="font-size: 18px; line-height: 24px">₹50,000</div>
+      </div>
+    </div>
+  </div>
+
+  <div style="margin: 12px 20px 0; height: 64px; box-sizing: border-box; padding: 0 8px 0 16px; border-radius: 14px; background: #FCFDFB; border: 1px solid #D3DBD6; display: flex; align-items: center; justify-content: space-between; gap: 10px">
+    <div style="display: flex; align-items: center; gap: 10px; font-size: 15px; line-height: 20px">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5E6787" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>
+      <span style="display: flex; flex-direction: column"><span>Next due <strong style="font-weight: 700">20 Dec 2026</strong></span><span style="font-size: 13px; line-height: 18px; color: #4A5273; text-decoration: underline">Change date</span></span>
+    </div>
+    <div style="display: flex; align-items: center; gap: 4px">
+      <span style="font-size: 13px; line-height: 18px; color: #5E6787">Remind me</span>
+      <button type="button" role="switch" aria-checked="true" aria-label="Remind me on the due date" style="width: 54px; height: 44px; padding: 0; border: 0; background: transparent; display: flex; align-items: center; justify-content: center">
+        <span style="width: 46px; height: 26px; box-sizing: border-box; padding: 3px; border-radius: 13px; background: #0A6B5C; display: flex; justify-content: flex-end"><span style="width: 20px; height: 20px; border-radius: 10px; background: #FCFDFB"></span></span>
+      </button>
+    </div>
+  </div>
+
+  <div style="margin: 16px 20px 0; display: flex; align-items: center; justify-content: space-between; gap: 12px">
+    <h2 style="margin: 0; font-size: 18px; line-height: 24px; font-weight: 700">Entries</h2>
+    <button type="button" style="height: 44px; padding: 0 16px; border-radius: 22px; border: 1.5px solid #B9C4BC; background: #FCFDFB; color: #1A2250; font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 8px">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>
+      This person’s Excel
+    </button>
+  </div>
+
+  <div style="margin: 8px 20px 0">
+    <table class="led" style="width: 100%">
+      <thead>
+        <tr>
+          <th scope="col" style="width: 31%; text-align: left; padding: 9px 0 9px 14px; font-size: 13px; line-height: 18px; font-weight: 600; color: #4A5273; border-bottom: 1.5px solid #1A2250; border-right: 1px solid #EBC9BC">Date</th>
+          <th scope="col" style="width: 22%; text-align: right; padding: 9px 8px; font-size: 13px; line-height: 18px; font-weight: 600; color: #4A5273; border-bottom: 1.5px solid #1A2250">Given</th>
+          <th scope="col" style="width: 22%; text-align: right; padding: 9px 8px; font-size: 13px; line-height: 18px; font-weight: 600; color: #4A5273; border-bottom: 1.5px solid #1A2250">Paid</th>
+          <th scope="col" style="width: 25%; text-align: right; padding: 9px 14px 9px 8px; font-size: 13px; line-height: 18px; font-weight: 600; color: #4A5273; border-bottom: 1.5px solid #1A2250">Balance</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row" style="text-align: left; padding: 6px 0 6px 14px; font-weight: 400; border-bottom: 1px solid #C9D8E4; border-right: 1px solid #EBC9BC"><div style="display: flex; flex-direction: column"><span style="font-size: 15px; line-height: 20px; font-weight: 600">14 Dec 2026</span><span style="font-size: 12px; line-height: 16px; color: #5E6787">Cash</span></div></th>
+          <td style="text-align: right; padding: 6px 8px; border-bottom: 1px solid #C9D8E4"><br></td>
+          <td style="text-align: right; padding: 6px 8px; border-bottom: 1px solid #C9D8E4; color: #0A6B5C"><span class="amt" style="font-size: 16px">5,000</span></td>
+          <td style="text-align: right; padding: 6px 14px 6px 8px; border-bottom: 1px solid #C9D8E4"><span class="amt" style="font-size: 16px">30,000</span></td>
+        </tr>
+        <tr>
+          <th scope="row" style="text-align: left; padding: 6px 0 6px 14px; font-weight: 400; border-bottom: 1px solid #C9D8E4; border-right: 1px solid #EBC9BC"><div style="display: flex; flex-direction: column"><span style="font-size: 15px; line-height: 20px; font-weight: 600">10 Dec 2026</span><span style="font-size: 12px; line-height: 16px; color: #5E6787">UPI</span></div></th>
+          <td style="text-align: right; padding: 6px 8px; border-bottom: 1px solid #C9D8E4"><br></td>
+          <td style="text-align: right; padding: 6px 8px; border-bottom: 1px solid #C9D8E4; color: #0A6B5C"><span class="amt" style="font-size: 16px">5,000</span></td>
+          <td style="text-align: right; padding: 6px 14px 6px 8px; border-bottom: 1px solid #C9D8E4"><span class="amt" style="font-size: 16px">35,000</span></td>
+        </tr>
+        <tr>
+          <th scope="row" style="text-align: left; padding: 6px 0 6px 14px; font-weight: 400; border-bottom: 1px solid #C9D8E4; border-right: 1px solid #EBC9BC"><div style="display: flex; flex-direction: column"><span style="font-size: 15px; line-height: 20px; font-weight: 600">1 Dec 2026</span><span style="font-size: 12px; line-height: 16px; color: #5E6787">Cash</span></div></th>
+          <td style="text-align: right; padding: 6px 8px; border-bottom: 1px solid #C9D8E4"><br></td>
+          <td style="text-align: right; padding: 6px 8px; border-bottom: 1px solid #C9D8E4; color: #0A6B5C"><span class="amt" style="font-size: 16px">5,000</span></td>
+          <td style="text-align: right; padding: 6px 14px 6px 8px; border-bottom: 1px solid #C9D8E4"><span class="amt" style="font-size: 16px">40,000</span></td>
+        </tr>
+        <tr>
+          <th scope="row" style="text-align: left; padding: 6px 0 6px 14px; font-weight: 400; border-bottom: 1px solid #C9D8E4; border-right: 1px solid #EBC9BC"><div style="display: flex; flex-direction: column"><span style="font-size: 15px; line-height: 20px; font-weight: 600">22 Nov 2026</span><span style="font-size: 12px; line-height: 16px; color: #5E6787">Bank</span></div></th>
+          <td style="text-align: right; padding: 6px 8px; border-bottom: 1px solid #C9D8E4"><span class="amt" style="font-size: 16px">20,000</span></td>
+          <td style="text-align: right; padding: 6px 8px; border-bottom: 1px solid #C9D8E4; color: #0A6B5C"><br></td>
+          <td style="text-align: right; padding: 6px 14px 6px 8px; border-bottom: 1px solid #C9D8E4"><span class="amt" style="font-size: 16px">45,000</span></td>
+        </tr>
+        <tr>
+          <th scope="row" style="text-align: left; padding: 6px 0 6px 14px; font-weight: 400; border-bottom: 1px solid #C9D8E4; border-right: 1px solid #EBC9BC"><div style="display: flex; flex-direction: column"><span style="font-size: 15px; line-height: 20px; font-weight: 600">15 Nov 2026</span><span style="font-size: 12px; line-height: 16px; color: #5E6787">Cash</span></div></th>
+          <td style="text-align: right; padding: 6px 8px; border-bottom: 1px solid #C9D8E4"><br></td>
+          <td style="text-align: right; padding: 6px 8px; border-bottom: 1px solid #C9D8E4; color: #0A6B5C"><span class="amt" style="font-size: 16px">5,000</span></td>
+          <td style="text-align: right; padding: 6px 14px 6px 8px; border-bottom: 1px solid #C9D8E4"><span class="amt" style="font-size: 16px">25,000</span></td>
+        </tr>
+        <tr>
+          <th scope="row" style="text-align: left; padding: 6px 0 6px 14px; font-weight: 400; border-bottom: 1px solid #C9D8E4; border-right: 1px solid #EBC9BC"><div style="display: flex; flex-direction: column"><span style="font-size: 15px; line-height: 20px; font-weight: 600">1 Nov 2026</span><span style="font-size: 12px; line-height: 16px; color: #5E6787">Cash</span></div></th>
+          <td style="text-align: right; padding: 6px 8px; border-bottom: 1px solid #C9D8E4"><span class="amt" style="font-size: 16px">30,000</span></td>
+          <td style="text-align: right; padding: 6px 8px; border-bottom: 1px solid #C9D8E4; color: #0A6B5C"><br></td>
+          <td style="text-align: right; padding: 6px 14px 6px 8px; border-bottom: 1px solid #C9D8E4"><span class="amt" style="font-size: 16px">30,000</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div style="margin-top: auto; padding: 12px 20px 20px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+    <button type="button" style="height: 52px; border-radius: 14px; border: 1.5px solid #1A2250; background: transparent; color: #1A2250; font-size: 16px; font-weight: 600">Give money</button>
+    <a style="height: 52px; border-radius: 14px; background: #1A2250; color: #FCFDFB; font-size: 16px; font-weight: 600; display: flex; align-items: center; justify-content: center">Add payment</a>
+  </div>
+</div></div></div>
+    <p class="caption">One person: money given, each payment with its date, and the balance still to collect. The Excel button here downloads only this person’s entries.</p>
+  </section>
+
+  <section class="cell">
+    <h2>3 Add payment</h2>
+    <div class="phone"><div class="screen"><div style="width: 390px; height: 844px; box-sizing: border-box; background: #EEF3EC; color: #1A2250; font-family: 'Anek Latin', system-ui, sans-serif; display: flex; flex-direction: column; overflow: hidden">
+  <div style="padding: 28px 20px 0 8px; display: flex; align-items: center; gap: 4px">
+    <a aria-label="Close without saving" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #1A2250">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </a>
+    <h1 style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 700">Add payment</h1>
+  </div>
+
+  <div style="margin: 12px 20px 0; height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid #C5CFC8">
+    <div style="font-size: 17px; line-height: 22px; font-weight: 600">Ravi Kumar</div>
+    <div style="display: flex; align-items: baseline; gap: 6px">
+      <span style="font-size: 13px; line-height: 18px; color: #5E6787">Balance now</span>
+      <span class="amt" style="font-size: 17px; line-height: 22px; color: #B3440B">₹30,000</span>
+    </div>
+  </div>
+
+  <div style="margin: 20px 20px 0; display: flex; flex-direction: column; gap: 6px">
+    <label for="amount" style="font-size: 14px; line-height: 20px; font-weight: 500; color: #4A5273">Amount paid</label>
+    <div style="height: 72px; box-sizing: border-box; padding: 0 18px; border-radius: 16px; background: #FCFDFB; border: 2px solid #1A2250; display: flex; align-items: center; gap: 8px">
+      <span class="amt" style="font-size: 34px; line-height: 40px; color: #5E6787">₹</span>
+      <input id="amount" type="text" inputmode="numeric" value="5,000" class="amt" style="flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font-size: 40px; line-height: 44px; color: #1A2250; padding: 0">
+    </div>
+  </div>
+
+  <div style="margin: 10px 20px 0; display: flex; gap: 8px">
+    <button type="button" aria-pressed="true" style="height: 44px; padding: 0 14px; border-radius: 22px; border: 1.5px solid #1A2250; background: #1A2250; color: #FCFDFB; font-size: 15px; font-weight: 600">₹5,000</button>
+    <button type="button" aria-pressed="false" style="height: 44px; padding: 0 14px; border-radius: 22px; border: 1.5px solid #B9C4BC; background: #FCFDFB; color: #1A2250; font-size: 15px; font-weight: 500">₹10,000</button>
+    <button type="button" aria-pressed="false" style="height: 44px; padding: 0 14px; border-radius: 22px; border: 1.5px solid #B9C4BC; background: #FCFDFB; color: #1A2250; font-size: 15px; font-weight: 500">Full ₹30,000</button>
+  </div>
+
+  <div style="margin: 20px 20px 0; display: flex; flex-direction: column; gap: 6px">
+    <div id="date-label" style="font-size: 14px; line-height: 20px; font-weight: 500; color: #4A5273">Date</div>
+    <button type="button" aria-labelledby="date-label date-value" style="height: 52px; box-sizing: border-box; padding: 0 14px; border-radius: 12px; background: #FCFDFB; border: 1px solid #C5CFC8; color: #1A2250; font-size: 16px; display: flex; align-items: center; gap: 10px; text-align: left">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5E6787" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>
+      <span id="date-value" style="flex: 1">Today, 17 Dec 2026</span>
+      <span style="font-size: 14px; font-weight: 600; color: #4A5273">Change</span>
+    </button>
+  </div>
+
+  <div style="margin: 16px 20px 0; display: flex; flex-direction: column; gap: 6px">
+    <div style="font-size: 14px; line-height: 20px; font-weight: 500; color: #4A5273">Paid by</div>
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+      <button type="button" aria-pressed="true" style="height: 48px; border-radius: 12px; border: 1.5px solid #1A2250; background: #1A2250; color: #FCFDFB; font-size: 16px; font-weight: 600">Cash</button>
+      <button type="button" aria-pressed="false" style="height: 48px; border-radius: 12px; border: 1.5px solid #B9C4BC; background: #FCFDFB; color: #1A2250; font-size: 16px; font-weight: 500">UPI</button>
+      <button type="button" aria-pressed="false" style="height: 48px; border-radius: 12px; border: 1.5px solid #B9C4BC; background: #FCFDFB; color: #1A2250; font-size: 16px; font-weight: 500">Bank</button>
+    </div>
+  </div>
+
+  <div style="margin: 16px 20px 0; display: flex; flex-direction: column; gap: 6px">
+    <label for="note" style="font-size: 14px; line-height: 20px; font-weight: 500; color: #4A5273">Note (optional)</label>
+    <input id="note" type="text" placeholder="Example: paid at the shop" style="height: 52px; box-sizing: border-box; padding: 0 14px; border-radius: 12px; background: #FCFDFB; border: 1px solid #C5CFC8; color: #1A2250; font-size: 16px; outline: 0">
+  </div>
+
+  <div style="margin: 20px 20px 0; height: 56px; box-sizing: border-box; padding: 0 16px; border-radius: 14px; background: #D9ECE5; display: flex; align-items: center; justify-content: space-between; gap: 12px">
+    <span style="font-size: 15px; line-height: 20px">Balance after this payment</span>
+    <span class="amt" style="font-size: 22px; line-height: 26px">₹25,000</span>
+  </div>
+
+  <div style="margin-top: auto; padding: 12px 20px 24px; display: flex; flex-direction: column">
+    <a style="height: 56px; border-radius: 14px; background: #1A2250; color: #FCFDFB; font-size: 17px; font-weight: 600; display: flex; align-items: center; justify-content: center">Save payment</a>
+  </div>
+</div></div></div>
+    <p class="caption">Enter the amount, the date and how they paid. You see the new balance before you save.</p>
+  </section>
+
+  <section class="cell">
+    <h2>4 Excel and backup</h2>
+    <div class="phone"><div class="screen"><div style="width: 390px; height: 844px; box-sizing: border-box; background: #EEF3EC; color: #1A2250; font-family: 'Anek Latin', system-ui, sans-serif; display: flex; flex-direction: column; overflow: hidden">
+  <div style="padding: 28px 20px 0; display: flex; flex-direction: column; gap: 6px">
+    <h1 style="margin: 0; font-size: 26px; line-height: 32px; font-weight: 700">Excel and backup</h1>
+    <p style="margin: 0; font-size: 15px; line-height: 22px; color: #4A5273">Your data is only on this phone. The Excel file is your copy of it.</p>
+  </div>
+
+  <div style="margin: 16px 20px 0; padding: 18px; border-radius: 18px; background: #FCFDFB; border: 1px solid #D3DBD6; display: flex; flex-direction: column">
+    <h2 style="margin: 0; font-size: 18px; line-height: 24px; font-weight: 700">Download Excel</h2>
+    <p style="margin: 6px 0 0; font-size: 14px; line-height: 20px; color: #4A5273">One file with all people and all entries. Keep it to get your data back later.</p>
+    <button type="button" style="margin-top: 14px; height: 52px; border-radius: 14px; border: 0; background: #1A2250; color: #FCFDFB; font-size: 16px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 10px">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>
+      Download Excel
+    </button>
+    <div style="margin-top: 12px; display: flex">
+      <div style="font-size: 13px; line-height: 18px; font-weight: 600; padding: 5px 10px; border-radius: 14px; background: #FBE3B5; color: #6B3A00">Last download: 11 Dec 2026 (6 days ago)</div>
+    </div>
+    <button type="button" style="margin-top: 8px; height: 44px; border-radius: 12px; border: 1.5px solid #B9C4BC; background: transparent; color: #1A2250; font-size: 15px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 10.9l7.6-3.8M8.2 13.1l7.6 3.8"/></svg>
+      Send file of 11 Dec
+    </button>
+  </div>
+
+  <div style="margin: 12px 20px 0; padding: 18px; border-radius: 18px; background: #FCFDFB; border: 1px solid #D3DBD6; display: flex; flex-direction: column">
+    <h2 style="margin: 0; font-size: 18px; line-height: 24px; font-weight: 700">Get your data back</h2>
+    <p style="margin: 6px 0 0; font-size: 14px; line-height: 20px; color: #4A5273">After you install the app again, or on a new phone, choose your Excel file.</p>
+    <a style="margin-top: 14px; height: 52px; box-sizing: border-box; border-radius: 14px; border: 1.5px solid #1A2250; color: #1A2250; font-size: 16px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 10px">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V9M7 13l5-5 5 5M5 4h14"/></svg>
+      Choose Excel file
+    </a>
+  </div>
+
+  <div style="margin: 12px 20px 0; height: 60px; box-sizing: border-box; padding: 0 8px 0 16px; border-radius: 14px; background: #FCFDFB; border: 1px solid #D3DBD6; display: flex; align-items: center; justify-content: space-between; gap: 10px">
+    <span id="weekly-label" style="font-size: 15px; line-height: 20px">Remind me every week to download Excel</span>
+    <button type="button" role="switch" aria-checked="true" aria-labelledby="weekly-label" style="width: 54px; height: 44px; padding: 0; border: 0; background: transparent; display: flex; align-items: center; justify-content: center">
+      <span style="width: 46px; height: 26px; box-sizing: border-box; padding: 3px; border-radius: 13px; background: #0A6B5C; display: flex; justify-content: flex-end"><span style="width: 20px; height: 20px; border-radius: 10px; background: #FCFDFB"></span></span>
+    </button>
+  </div>
+
+  <p style="margin: 14px 20px 0; font-size: 14px; line-height: 20px; color: #4A5273">Tap “Send file” to send it to yourself on WhatsApp or Google Drive. Then it is safe even if the phone is lost.</p>
+
+  <nav aria-label="Main" style="margin-top: auto; height: 64px; box-sizing: border-box; background: #FCFDFB; border-top: 1px solid #D3DBD6; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr))">
+    <a style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #5E6787; font-size: 12px; line-height: 16px; font-weight: 500">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.6c2.4.2 4 1.7 4.5 4.4"/></svg>
+      People
+    </a>
+    <a aria-current="page" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #1A2250; font-size: 12px; line-height: 16px; font-weight: 700; border-top: 3px solid #1A2250">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 16h6"/></svg>
+      Excel and backup
+    </a>
+    <a style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #5E6787; font-size: 12px; line-height: 16px; font-weight: 500">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>
+      Settings
+    </a>
+  </nav>
+</div></div></div>
+    <p class="caption">Download all data as one Excel file. The same file brings your data back later.</p>
+  </section>
+
+  <section class="cell">
+    <h2>5 Restore after reinstall</h2>
+    <div class="phone"><div class="screen"><div style="width: 390px; height: 844px; box-sizing: border-box; background: #EEF3EC; color: #1A2250; font-family: 'Anek Latin', system-ui, sans-serif; display: flex; flex-direction: column; overflow: hidden">
+  <div style="padding: 28px 20px 0; display: flex; flex-direction: column">
+    <div style="font-size: 16px; line-height: 22px; font-weight: 600; color: #4A5273">Vishwa</div>
+    <h1 style="margin: 10px 0 0; font-size: 28px; line-height: 34px; font-weight: 700">Get your data back</h1>
+    <p style="margin: 6px 0 0; font-size: 15px; line-height: 22px; color: #4A5273">We checked your Excel file. This is what is inside.</p>
+  </div>
+
+  <div style="margin: 18px 20px 0; border-radius: 18px; background: #FCFDFB; border: 1px solid #D3DBD6; overflow: hidden; display: flex; flex-direction: column">
+    <div style="padding: 16px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid #DDE5DF">
+      <div style="width: 44px; height: 44px; flex: none; border-radius: 12px; background: #D9ECE5; color: #0A6B5C; display: flex; align-items: center; justify-content: center">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 16h6"/></svg>
+      </div>
+      <div style="min-width: 0; display: flex; flex-direction: column; gap: 2px">
+        <div style="font-size: 15px; line-height: 20px; font-weight: 600; overflow-wrap: anywhere">Vishwa-backup-2026-12-11.xlsx</div>
+        <div style="font-size: 13px; line-height: 18px; color: #5E6787">Saved on 11 Dec 2026</div>
+      </div>
+    </div>
+    <div style="height: 46px; box-sizing: border-box; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid #DDE5DF">
+      <span style="font-size: 15px; line-height: 20px">People</span>
+      <span class="amt" style="font-size: 18px; line-height: 22px">5</span>
+    </div>
+    <div style="height: 46px; box-sizing: border-box; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid #DDE5DF">
+      <span style="font-size: 15px; line-height: 20px">Entries</span>
+      <span class="amt" style="font-size: 18px; line-height: 22px">22</span>
+    </div>
+    <div style="height: 46px; box-sizing: border-box; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px">
+      <span style="font-size: 15px; line-height: 20px">Balance to collect</span>
+      <span class="amt" style="font-size: 18px; line-height: 22px; color: #B3440B">₹1,89,500</span>
+    </div>
+    <div style="padding: 12px 16px; background: #D9ECE5; display: flex; align-items: center; gap: 10px; font-size: 14px; line-height: 20px; font-weight: 600">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0A6B5C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+      File is good. The app can read it.
+    </div>
+  </div>
+
+  <p style="margin: 14px 20px 0; font-size: 14px; line-height: 20px; color: #4A5273">This file has your data up to 11 Dec 2026. Entries you added after that date are not in it. You must add them again.</p>
+
+  <div style="margin-top: auto; padding: 12px 20px 24px; display: flex; flex-direction: column; gap: 10px">
+    <a style="height: 56px; border-radius: 14px; background: #1A2250; color: #FCFDFB; font-size: 17px; font-weight: 600; display: flex; align-items: center; justify-content: center">Restore this data</a>
+    <button type="button" style="height: 48px; border-radius: 14px; border: 1.5px solid #1A2250; background: transparent; color: #1A2250; font-size: 16px; font-weight: 600">Choose another file</button>
+    <button type="button" style="height: 44px; border: 0; background: transparent; color: #4A5273; font-size: 15px; font-weight: 600; text-decoration: underline">Start new</button>
+  </div>
+</div></div></div>
+    <p class="caption">After you delete the app and install it again: choose the Excel file, check it, restore.</p>
+  </section>
+
+  <section class="cell">
+    <h2>6 App lock</h2>
+    <div class="phone"><div class="screen"><div style="width: 390px; height: 844px; box-sizing: border-box; position: relative; background: #1A2250; color: #FCFDFB; font-family: 'Anek Latin', system-ui, sans-serif; display: flex; flex-direction: column; align-items: center; overflow: hidden">
+  <div aria-hidden="true" style="position: absolute; left: 0; top: 0; bottom: 0; width: 26px; box-sizing: border-box; background: #131A40; border-right: 2px solid #2C3772"></div>
+  <div aria-hidden="true" style="position: absolute; left: 42px; right: 16px; top: 16px; bottom: 16px; border: 1.5px dashed #4A5594; border-radius: 14px"></div>
+
+  <div style="position: relative; margin: 138px 0 0 26px; width: 268px; box-sizing: border-box; padding: 7px; background: #FCFDFB; border-radius: 6px">
+    <div style="border: 1.5px solid #B3440B; border-radius: 3px; padding: 3px">
+      <div style="border: 1px solid #B3440B; border-radius: 2px; padding: 24px 16px 22px; display: flex; flex-direction: column; align-items: center; color: #1A2250">
+        <div role="img" aria-label="VS logo" style="width: 68px; height: 68px; border-radius: 18px; background: #1A2250; color: #FCFDFB; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px">
+          <span style="font-size: 32px; line-height: 28px; font-weight: 800; font-stretch: 80%; letter-spacing: 0.02em">VS</span>
+          <span style="width: 34px; height: 8px; box-sizing: border-box; border-top: 2.5px solid #7FD6C2; border-bottom: 2.5px solid #7FD6C2"></span>
+        </div>
+        <h1 style="margin: 14px 0 0; font-size: 34px; line-height: 38px; font-weight: 700">Vishwa</h1>
+        <div style="margin-top: 4px; font-size: 15px; line-height: 20px; color: #4A5273">Lending account book</div>
+      </div>
+    </div>
+  </div>
+
+  <div style="position: relative; margin: auto 0 0 26px; padding-bottom: 46px; display: flex; flex-direction: column; align-items: center">
+    <a aria-label="Unlock with fingerprint" style="width: 88px; height: 88px; border-radius: 44px; background: #FCFDFB; color: #1A2250; outline: 2px solid #7FD6C2; outline-offset: 7px; display: flex; align-items: center; justify-content: center">
+      <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M6.8 6.3A8.7 8.7 0 0112 4.6c2 0 3.9.7 5.4 1.9"/><path d="M5.5 14c.3-1 .5-1.9.5-2.9a6 6 0 0112 0c0 2-.2 4-.6 5.900"/><path d="M8.5 16.5c.3-1.6.5-3.2.5-5a3 3 0 016 0c0 2.6-.3 5-1 7.200"/><path d="M12 11.5c0 3.200-.3 6-1 8.500"/></svg>
+    </a>
+    <div style="margin-top: 26px; font-size: 21px; line-height: 26px; font-weight: 700">Touch to unlock</div>
+    <div style="margin-top: 4px; font-size: 15px; line-height: 20px; color: #D5DBF0">Locked. Only you can open this app.</div>
+    <button type="button" style="margin-top: 14px; height: 44px; padding: 0 16px; border: 0; background: transparent; color: #FCFDFB; font-size: 16px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px">Use phone PIN or pattern</button>
+  </div>
+</div></div></div>
+    <p class="caption">The app opens only with your fingerprint, or the PIN or pattern that opens your phone.</p>
+  </section>
+
+  <section class="cell">
+    <h2>7 Settings and reminders</h2>
+    <div class="phone"><div class="screen"><div style="width: 390px; height: 844px; box-sizing: border-box; background: #EEF3EC; color: #1A2250; font-family: 'Anek Latin', system-ui, sans-serif; display: flex; flex-direction: column; overflow: hidden">
+  <div style="padding: 28px 20px 0">
+    <h1 style="margin: 0; font-size: 26px; line-height: 32px; font-weight: 700">Settings</h1>
+  </div>
+
+  <h2 style="margin: 18px 20px 0; font-size: 15px; line-height: 20px; font-weight: 600; color: #4A5273">App lock</h2>
+  <div style="margin: 8px 20px 0; height: 64px; box-sizing: border-box; padding: 0 8px 0 16px; border-radius: 14px; background: #FCFDFB; border: 1px solid #D3DBD6; display: flex; align-items: center; justify-content: space-between; gap: 10px">
+    <div style="display: flex; flex-direction: column">
+      <span id="lock-label" style="font-size: 16px; line-height: 20px; font-weight: 600">Lock the app</span>
+      <span style="font-size: 13px; line-height: 18px; color: #5E6787">Fingerprint, or your phone’s PIN or pattern</span>
+    </div>
+    <button type="button" role="switch" aria-checked="true" aria-labelledby="lock-label" style="width: 54px; height: 44px; padding: 0; border: 0; background: transparent; display: flex; align-items: center; justify-content: center">
+      <span style="width: 46px; height: 26px; box-sizing: border-box; padding: 3px; border-radius: 13px; background: #0A6B5C; display: flex; justify-content: flex-end"><span style="width: 20px; height: 20px; border-radius: 10px; background: #FCFDFB"></span></span>
+    </button>
+  </div>
+
+  <h2 style="margin: 18px 20px 0; font-size: 15px; line-height: 20px; font-weight: 600; color: #4A5273">Reminders</h2>
+  <div style="margin: 8px 20px 0; border-radius: 14px; background: #FCFDFB; border: 1px solid #D3DBD6; overflow: hidden; display: flex; flex-direction: column">
+    <div style="height: 60px; box-sizing: border-box; padding: 0 8px 0 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 1px solid #DDE5DF">
+      <span id="due-label" style="font-size: 16px; line-height: 20px">Remind me on due dates</span>
+      <button type="button" role="switch" aria-checked="true" aria-labelledby="due-label" style="width: 54px; height: 44px; padding: 0; border: 0; background: transparent; display: flex; align-items: center; justify-content: center">
+        <span style="width: 46px; height: 26px; box-sizing: border-box; padding: 3px; border-radius: 13px; background: #0A6B5C; display: flex; justify-content: flex-end"><span style="width: 20px; height: 20px; border-radius: 10px; background: #FCFDFB"></span></span>
+      </button>
+    </div>
+    <button type="button" style="height: 60px; box-sizing: border-box; padding: 0 16px; border: 0; border-bottom: 1px solid #DDE5DF; background: transparent; color: #1A2250; display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 16px; line-height: 20px; text-align: left">
+      <span>Reminder time</span>
+      <span style="display: flex; align-items: center; gap: 6px">
+        <span class="amt" style="font-size: 17px">9:00 AM</span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5E6787" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      </span>
+    </button>
+    <div style="height: 60px; box-sizing: border-box; padding: 0 8px 0 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px">
+      <span id="weekly-label" style="font-size: 16px; line-height: 20px">Remind me every week to download Excel</span>
+      <button type="button" role="switch" aria-checked="true" aria-labelledby="weekly-label" style="width: 54px; height: 44px; padding: 0; border: 0; background: transparent; display: flex; align-items: center; justify-content: center">
+        <span style="width: 46px; height: 26px; box-sizing: border-box; padding: 3px; border-radius: 13px; background: #0A6B5C; display: flex; justify-content: flex-end"><span style="width: 20px; height: 20px; border-radius: 10px; background: #FCFDFB"></span></span>
+      </button>
+    </div>
+  </div>
+
+  <p style="margin: 18px 20px 0; font-size: 13px; line-height: 18px; color: #5E6787">Version 1.0.0</p>
+
+  <nav aria-label="Main" style="margin-top: auto; height: 64px; box-sizing: border-box; background: #FCFDFB; border-top: 1px solid #D3DBD6; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr))">
+    <a style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #5E6787; font-size: 12px; line-height: 16px; font-weight: 500">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.6c2.4.2 4 1.7 4.5 4.4"/></svg>
+      People
+    </a>
+    <a style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #5E6787; font-size: 12px; line-height: 16px; font-weight: 500">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 16h6"/></svg>
+      Excel and backup
+    </a>
+    <a aria-current="page" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #1A2250; font-size: 12px; line-height: 16px; font-weight: 700; border-top: 3px solid #1A2250">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>
+      Settings
+    </a>
+  </nav>
+</div></div></div>
+    <p class="caption">Turn the lock and the reminders on or off. Set the reminder time.</p>
+  </section>
+  <section class="notes">
+    <h2>Good to know</h2>
+    <ul>
+      <li>Names and amounts on these screens are examples.</li>
+      <li>Balance = money given − money paid back. The app does not add interest.</li>
+      <li>Data is stored only on the phone. Download the Excel file often.</li>
+      <li>Getting data back from a file replaces everything in the app. It does not add to it.</li>
+      <li>The lock protects the app only. Anyone who gets the Excel file can read it.</li>
+    </ul>
+    <h2 class="second">Messages on your phone</h2>
+    <p class="when">On a due date</p>
+    <div class="msg"><div class="top"><span><i></i>Vishwa</span><span>9:00 AM</span></div><b>Meena S. is due today</b><div>Balance ₹60,000. Tap to open.</div></div>
+    <p class="when">Every week</p>
+    <div class="msg"><div class="top"><span><i></i>Vishwa</span><span>9:00 AM</span></div><b>Time to download your Excel file</b><div>Your data is only on this phone. Download Excel to keep a copy.</div></div>
+    <p class="when">After you download Excel</p>
+    <div class="msg"><div class="top"><span><i></i>Vishwa</span><span>Now</span></div><b>Excel downloaded</b><div>Vishwa-backup-2026-12-17.xlsx is in your backup folder.</div></div>
+  </section>
+  </div>
+</main>
+</body>
+</html>
