@@ -7,5 +7,10 @@ export type SqlValue = string | number | null;
 export interface SqlDb {
   run(sql: string, params?: SqlValue[]): Promise<void>;
   all<T>(sql: string, params?: SqlValue[]): Promise<T[]>;
-  transaction<T>(fn: () => Promise<T>): Promise<T>;
+  /**
+   * Runs `fn` as one unit: everything it writes is kept, or nothing is when it
+   * throws. Inside `fn` use only `tx`. Anything asked of the outer database
+   * waits until the transaction ends, so awaiting it inside `fn` never finishes.
+   */
+  transaction<T>(fn: (tx: SqlDb) => Promise<T>): Promise<T>;
 }
