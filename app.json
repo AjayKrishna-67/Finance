@@ -1,0 +1,48 @@
+{
+  "expo": {
+    "name": "Vishwa",
+    "slug": "vishwa",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "scheme": "vishwa",
+    "userInterfaceStyle": "light",
+    "android": {
+      "package": "com.vishwa.lendingbook",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#1A2250"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#1A2250",
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 160
+        }
+      ],
+      "expo-sqlite",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/notification-icon.png",
+          "color": "#1A2250",
+          "enableRemoteNotifications": false
+        }
+      ],
+      "expo-local-authentication",
+      "expo-document-picker",
+      "expo-file-system",
+      "expo-sharing",
+      "expo-font",
+      "@react-native-community/datetimepicker"
+    ],
+    "experiments": {
+      "reactCompiler": true
+    }
+  }
+}
