@@ -131,11 +131,11 @@ prepare_emulator() {
     problem "The emulator is not in the time zone $TIME_ZONE."
 }
 
-# The window that gets the taps, for example "com.example/com.example.Main" or
-# "Application Not Responding: com.example".
+# The screen in front, for example "com.example/.Main". The focused window is not
+# used: it can still name the home screen app after that app was turned off.
 front_window() {
-  adb shell dumpsys window | tr -d '\r' | grep -m 1 'mCurrentFocus=Window' |
-    sed -E 's/.*mCurrentFocus=Window\{[^ ]+ [^ ]+ (.*)\}.*/\1/'
+  adb shell dumpsys activity activities | tr -d '\r' | grep -m 1 'topResumedActivity=' |
+    sed -E 's/.*topResumedActivity=ActivityRecord\{[^ ]+ [^ ]+ ([^ }]+).*/\1/'
 }
 
 # A popup from before the setting above stays until its program is closed. One

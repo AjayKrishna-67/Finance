@@ -137,7 +137,16 @@ env:
     visible: Show roots
     timeout: 60000
 - tapOn: Show roots
-- tapOn: ${STORAGE}|Internal storage
+# The same name is also in a hidden path label, so the entry of the side menu is
+# picked by its id, after the menu is open.
+- extendedWaitUntil:
+    visible:
+      id: android:id/title
+      text: ${STORAGE}|Internal storage
+    timeout: 30000
+- tapOn:
+    id: android:id/title
+    text: ${STORAGE}|Internal storage
 - scrollUntilVisible:
     element:
       id: android:id/title
