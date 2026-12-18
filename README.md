@@ -13,6 +13,16 @@ The project is named Finance. The app is named Vishwa.
 
 *This is the design picture. The names and amounts in it are examples.*
 
+These pictures are from the real app on the Android emulator during the automatic test:
+
+| People | One person | Add payment |
+| --- | --- | --- |
+| ![The People screen](docs/screens/home.png) | ![One person's balance and entries](docs/screens/person.png) | ![Add payment](docs/screens/add-payment.png) |
+| **Excel and backup** | **Get your data back** | **Lock** |
+| ![Excel and backup](docs/screens/excel-and-backup.png) | ![The restore check of an Excel file](docs/screens/restore.png) | ![The lock screen](docs/screens/lock.png) |
+
+The lock picture was taken after the unlock was cancelled, so it shows "Could not unlock. Try again."
+
 ## What you must know first
 
 1. **Your data is only on your phone.** If the phone is lost or broken, or you delete the app, the data is gone. Only an Excel file that you downloaded can bring it back. Download Excel often, and send the file to yourself.
@@ -200,7 +210,7 @@ The artifact `vishwa-apk` is there as soon as the build is done, even when the e
 | `.maestro/backup.yaml` | Download Excel into a new folder with Android's own picker, download again on the same day, delete the app's data, restore from the file, check the person and the balance |
 | `.maestro/lock.yaml` | Turn on the lock with a phone PIN, restart, see the lock, cancel, unlock with the PIN |
 
-The run fails when a flow fails, and also when the phone's log shows that the app crashed or stopped responding. Error popups of the emulator's other apps are turned off, because they cover the app. The emulator's clock is set to early morning in India, when it is still yesterday in UTC, so that a wrong date would be seen.
+The run fails when a flow fails, and also when the phone's log shows that the app crashed or stopped responding. Error popups of the emulator's other apps are turned off, because they cover the app. The emulator's home screen app is turned off too, because it can freeze while the emulator starts, and the flows never use it. The emulator's clock is set to early morning in India, when it is still yesterday in UTC, so that a wrong date would be seen.
 
 Screenshots, the Maestro output and the phone's log are in the artifact `e2e-screenshots`, also after a failure.
 
