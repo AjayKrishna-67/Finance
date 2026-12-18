@@ -10,6 +10,7 @@ import {
   getPermissionState,
   notifyExcelSaved,
   onReminderTap,
+  resumeReminders,
   syncAllReminders,
   syncBackupReminder,
   syncPersonReminder,
@@ -208,6 +209,32 @@ describe('syncPersonReminder', () => {
     warn.mockRestore();
     await syncPersonReminder(db, 'p-meena');
     expect(scheduledIds()).toEqual(['due-p-meena']);
+  });
+});
+
+describe('resumeReminders', () => {
+  it('plans what was missed once reminders are allowed in the phone settings', async () => {
+    mockPhone.status = 'denied';
+    await syncAllReminders(db);
+    await syncPersonReminder(db, 'p-ravi');
+    expect(scheduledIds()).toEqual([]);
+    mockPhone.status = 'granted';
+    await resumeReminders(db);
+    expect(scheduledIds()).toEqual(['backup-weekly', 'due-p-meena', 'due-p-ravi']);
+  });
+
+  it('does nothing while they are still blocked', async () => {
+    mockPhone.status = 'denied';
+    await syncAllReminders(db);
+    await resumeReminders(db);
+    expect(schedule).not.toHaveBeenCalled();
+  });
+
+  it('does nothing when nothing was missed', async () => {
+    await syncAllReminders(db);
+    mockPhone.log = [];
+    await resumeReminders(db);
+    expect(mockPhone.log).toEqual([]);
   });
 });
 

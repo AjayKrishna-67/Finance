@@ -1,12 +1,27 @@
-import { authenticateAsync, getEnrolledLevelAsync, SecurityLevel } from 'expo-local-authentication';
+import {
+  authenticateAsync,
+  cancelAuthenticate,
+  getEnrolledLevelAsync,
+  SecurityLevel,
+} from 'expo-local-authentication';
 
-import { authenticate, deviceCanLock, LOCK_GRACE_MS, shouldLock } from '@/platform/lock';
+import {
+  authenticate,
+  cancelPrompt,
+  deviceCanLock,
+  LOCK_GRACE_MS,
+  shouldLock,
+} from '@/platform/lock';
+import { fakeAppState, moveApp } from '@/testing/appState';
 
 jest.mock('expo-local-authentication', () => ({
   SecurityLevel: { NONE: 0, SECRET: 1, BIOMETRIC_WEAK: 2, BIOMETRIC_STRONG: 3 },
   getEnrolledLevelAsync: jest.fn(),
   authenticateAsync: jest.fn(),
+  cancelAuthenticate: jest.fn(async () => undefined),
 }));
+
+fakeAppState();
 
 const mockLevel = jest.mocked(getEnrolledLevelAsync);
 const mockAuthenticate = jest.mocked(authenticateAsync);
@@ -34,6 +49,11 @@ describe('shouldLock', () => {
 
   it('locks after 61 seconds in the background', () => {
     expect(shouldLock({ ...returned, backgroundedAt: now - 61000 })).toBe(true);
+  });
+
+  it('locks when the clock was set back while the app was in the background', () => {
+    expect(shouldLock({ ...returned, backgroundedAt: now + 1 })).toBe(true);
+    expect(shouldLock({ ...returned, enabled: false, backgroundedAt: now + 1 })).toBe(false);
   });
 
   it('stays open when the app never went to the background', () => {
@@ -73,6 +93,54 @@ describe('authenticate', () => {
   it('is false when the owner cancels', async () => {
     mockAuthenticate.mockResolvedValue({ success: false, error: 'user_cancel' });
     expect(await authenticate()).toBe(false);
+  });
+
+  it('asks again when the phone still waits for a prompt from before', async () => {
+    mockAuthenticate
+      .mockClear()
+      .mockResolvedValueOnce({ success: false, error: 'app_cancel' })
+      .mockResolvedValueOnce({ success: true });
+    jest.mocked(cancelAuthenticate).mockClear();
+    expect(await authenticate()).toBe(true);
+    expect(cancelAuthenticate).toHaveBeenCalledTimes(1);
+    expect(mockAuthenticate).toHaveBeenCalledTimes(2);
+  });
+
+  describe('a prompt that Android never shows', () => {
+    // Android does not open a prompt for an app that is off the screen, and then
+    // never answers.
+    beforeEach(() => {
+      jest.useFakeTimers();
+      mockAuthenticate.mockReset().mockReturnValue(new Promise(() => undefined));
+      jest.mocked(cancelAuthenticate).mockClear();
+    });
+    afterEach(() => jest.useRealTimers());
+
+    it('ends with false soon after the app is back on the screen', async () => {
+      const result = authenticate();
+      await moveApp('background');
+      await jest.advanceTimersByTimeAsync(60000);
+      await moveApp('active');
+      await jest.advanceTimersByTimeAsync(999);
+      expect(cancelAuthenticate).not.toHaveBeenCalled();
+      await jest.advanceTimersByTimeAsync(1);
+      expect(await result).toBe(false);
+      expect(cancelAuthenticate).toHaveBeenCalledTimes(1);
+    });
+
+    it('ends with false when it is given up', async () => {
+      const result = authenticate();
+      await cancelPrompt();
+      expect(await result).toBe(false);
+      expect(cancelAuthenticate).toHaveBeenCalledTimes(1);
+    });
+
+    it('waits while the app stays on the screen', async () => {
+      let ended = false;
+      void authenticate().then(() => (ended = true));
+      await jest.advanceTimersByTimeAsync(10 * 60000);
+      expect(ended).toBe(false);
+    });
   });
 
   it('is false, not an error, when the prompt cannot open', async () => {

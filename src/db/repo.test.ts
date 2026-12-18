@@ -301,6 +301,33 @@ describe('due date after an entry', () => {
   it('is kept when more money is given', async () => {
     expect(await dueAfter('given', '2026-12-15')).toBe('2026-12-15');
   });
+
+  describe('when money is given to a person who had paid everything', () => {
+    async function dueAfterNewLoan(nextDueDate: string): Promise<string | null | undefined> {
+      const person = await createPerson(db, { name: 'Ravi' });
+      await add(person.id, 'given', 1000, '2026-12-01');
+      await add(person.id, 'paid', 1000, '2026-12-10');
+      await updatePerson(db, person.id, { nextDueDate });
+      await add(person.id, 'given', 8000, TODAY);
+      return (await getPersonSummary(db, person.id))?.nextDueDate;
+    }
+
+    it('is cleared when it has come, because it was for the older money', async () => {
+      expect(await dueAfterNewLoan('2026-12-15')).toBeNull();
+      expect(await dueAfterNewLoan(TODAY)).toBeNull();
+    });
+
+    it('is kept when it is still ahead', async () => {
+      expect(await dueAfterNewLoan('2026-12-20')).toBe('2026-12-20');
+    });
+  });
+
+  it('is kept when the first money is given after the date was set', async () => {
+    const person = await createPerson(db, { name: 'Ravi' });
+    await updatePerson(db, person.id, { nextDueDate: '2026-12-15' });
+    await add(person.id, 'given', 8000, '2026-12-01');
+    expect((await getPersonSummary(db, person.id))?.nextDueDate).toBe('2026-12-15');
+  });
 });
 
 describe('getAllData and replaceAllData', () => {
@@ -384,6 +411,7 @@ describe('settings', () => {
       last_backup_at: null,
       last_backup_file: null,
       backup_folder_uri: null,
+      saved_files: null,
     });
     for (const key of Object.keys(SETTING_DEFAULTS) as SettingKey[]) {
       expect(await getSetting(db, key)).toBe(SETTING_DEFAULTS[key]);

@@ -6,6 +6,19 @@ import { SAVED_AT, person, ravi, raviEntries } from '@/excel/testData';
 const date = new Date(2026, 11, 17, 12);
 
 describe('statementFileName', () => {
+  it('gives every person a name of their own', () => {
+    const names = ['Ravi', 'Ravi', 'Ravi 2', 'RAVI', '***', '?'];
+    const files = names.map((name, index) => statementFileName(name, date, names.slice(0, index)));
+    expect(files).toEqual([
+      'Statement-Ravi-2026-12-17.xlsx',
+      'Statement-Ravi-2-2026-12-17.xlsx',
+      'Statement-Ravi-2-2-2026-12-17.xlsx',
+      'Statement-RAVI-3-2026-12-17.xlsx',
+      'Statement-person-2026-12-17.xlsx',
+      'Statement-person-2-2026-12-17.xlsx',
+    ]);
+  });
+
   it('cleans the name for use in a file name', () => {
     expect(statementFileName('Ravi Kumar', date)).toBe('Statement-Ravi-Kumar-2026-12-17.xlsx');
     expect(statementFileName('Ravi / Kumar', date)).toBe('Statement-Ravi-Kumar-2026-12-17.xlsx');

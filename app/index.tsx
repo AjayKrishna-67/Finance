@@ -1,24 +1,23 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Redirect } from 'expo-router';
+import { useEffect, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
 
-// Placeholder so the project runs. Task 8 replaces it with the first-run redirect.
+import { useDb } from '@/db/DbProvider';
+import { getSetting } from '@/db/repo';
+import { colors } from '@/ui/theme';
+
+/** Opens Home, or Welcome until the first run is finished. */
 export default function Index() {
-  return (
-    <View style={styles.screen}>
-      <Text style={styles.name}>Vishwa</Text>
-    </View>
-  );
+  const { db } = useDb();
+  const [firstRunDone, setFirstRunDone] = useState<boolean>();
+
+  useEffect(() => {
+    void getSetting(db, 'first_run_done').then((value) => setFirstRunDone(value === '1'));
+  }, [db]);
+
+  if (firstRunDone === undefined) return <View style={styles.ground} />;
+  // Not "/": that is this file again.
+  return <Redirect href={firstRunDone ? '/(tabs)' : '/welcome'} />;
 }
 
-const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#EEF3EC',
-  },
-  name: {
-    fontSize: 32,
-    fontWeight: '700',
-    color: '#1A2250',
-  },
-});
+const styles = StyleSheet.create({ ground: { flex: 1, backgroundColor: colors.ground } });

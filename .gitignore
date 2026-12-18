@@ -14,6 +14,8 @@ expo-env.d.ts
 
 # tests
 coverage/
+e2e-output/
+*.apk
 
 # editor assistant settings that belong to one PC
 .claude/settings.local.json

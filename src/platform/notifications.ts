@@ -47,8 +47,13 @@ export async function askPermission(): Promise<boolean> {
   return (await Notifications.requestPermissionsAsync()).status === 'granted';
 }
 
+/** True when a reminder could not be planned because the phone blocked it. */
+let missed = false;
+
 async function isAllowed(): Promise<boolean> {
-  return (await getPermissionState()) === 'granted';
+  const allowed = (await getPermissionState()) === 'granted';
+  if (!allowed) missed = true;
+  return allowed;
 }
 
 async function scheduleDue(db: SqlDb, people: PersonSummary[]): Promise<void> {
@@ -128,9 +133,19 @@ export function syncAllReminders(db: SqlDb): Promise<void> {
       await Notifications.cancelScheduledNotificationAsync(id);
     }
     if (!(await isAllowed())) return;
+    missed = false;
     await scheduleDue(db, await listPeople(db));
     if (!ids.includes(BACKUP_REMINDER_ID)) await scheduleWeekly(db);
   });
+}
+
+/**
+ * Plans everything again when reminders were blocked before and are allowed
+ * now. The owner allows them in the phone's settings, outside the app, so call
+ * this whenever the app comes back to the screen.
+ */
+export async function resumeReminders(db: SqlDb): Promise<void> {
+  if (missed && (await getPermissionState()) === 'granted') await syncAllReminders(db);
 }
 
 /** Restarts the weekly reminder from now, or stops it when it is off in settings. */
@@ -143,7 +158,8 @@ export function syncBackupReminder(db: SqlDb): Promise<void> {
 
 export function notifyExcelSaved(fileName: string): Promise<void> {
   return inOrder(async () => {
-    if (!(await isAllowed())) return;
+    // Only for now: nothing is missed when it cannot be shown.
+    if ((await getPermissionState()) !== 'granted') return;
     await ensureChannel();
     await Notifications.scheduleNotificationAsync({
       identifier: EXCEL_DOWNLOADED_ID,

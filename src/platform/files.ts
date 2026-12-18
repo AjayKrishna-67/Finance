@@ -2,9 +2,12 @@ import { getDocumentAsync } from 'expo-document-picker';
 import { Directory, File, Paths } from 'expo-file-system';
 import { isAvailableAsync, shareAsync } from 'expo-sharing';
 
-import { getAllData, getPersonSummary, getSetting, listEntries, setSetting } from '@/db/repo';
+import { getAllData, getSetting, listEntries, listPeople, setSetting } from '@/db/repo';
 import type { SqlDb } from '@/db/types';
+import { todayLocal } from '@/domain/dates';
+import type { AllData } from '@/domain/types';
 import { backupFileName, buildBackup } from '@/excel/backup';
+import { parseBackup } from '@/excel/parse';
 import { buildStatement, statementFileName } from '@/excel/statement';
 
 import { notifyExcelSaved, syncBackupReminder } from './notifications';
@@ -14,6 +17,29 @@ const XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.s
 type Failure = { ok: false; reason: 'cancelled' | 'failed' };
 
 const FAILED: Failure = { ok: false, reason: 'failed' };
+
+export interface ToSave {
+  name: string;
+  bytes: Uint8Array;
+  savedAt: Date;
+  /** Whose data it is. A file is only ever replaced by a newer one of the same owner. */
+  owner: string;
+  /** False when an older file holds something that would be lost with it. */
+  mayReplace?: (older: Uint8Array) => boolean;
+}
+
+/** A file that this app wrote into a picked folder. */
+interface SavedFile {
+  folder: string;
+  name: string;
+  uri: string;
+  owner: string;
+}
+
+const BACKUP_OWNER = 'backup';
+
+/** Only files of the same day are ever looked up, so a few are enough. */
+const MAX_SAVED_FILES = 50;
 
 // Android describes a picked folder and the files in it with content:// links.
 // On phone storage the link holds the path, for example
@@ -52,82 +78,141 @@ async function writeWhole(file: File, bytes: Uint8Array): Promise<void> {
   }
 }
 
+/** The name in a file's link, or null when the link holds only an id. */
+function nameIn(uri: string): string | null {
+  const name = lastPart(uri);
+  return name.endsWith('.xlsx') ? name : null;
+}
+
+/** "a.xlsx" becomes "a-1530.xlsx". */
+function withTime(name: string, time: Date): string {
+  const clock = [time.getHours(), time.getMinutes()].map((part) => String(part).padStart(2, '0'));
+  return name.replace(/\.xlsx$/, `-${clock.join('')}.xlsx`);
+}
+
+/** True when Android had to give a new file another name than `name`. */
+function wasRenamed(folder: Directory, written: File, name: string): boolean {
+  const given = nameIn(written.uri);
+  if (given !== null) return given !== name;
+  return folder.info().files?.includes(name.replace(/\.xlsx$/, ' (1).xlsx')) ?? false;
+}
+
 /**
  * Android never replaces a file in a picked folder: it names the new one
  * "name (1).xlsx". Left like that, the file with the plain name would be the
  * older one, and the wrong one to restore. So the older file is replaced, but
- * only while `written` is there as a whole copy of the new one.
+ * only while `written` is there as a whole copy of the new one, and only when
+ * this app wrote it and nothing is lost with it. Otherwise both stay, and the
+ * new one gets the time in its name. Gives the name and link of the new file.
  */
-async function replaceOlder(
+async function settleName(
   folder: Directory,
-  name: string,
+  { name, bytes, savedAt, mayReplace }: ToSave,
   written: File,
-  bytes: Uint8Array,
-): Promise<void> {
-  if (lastPart(written.uri) === name) return;
-  const older = folder.list().find((item) => lastPart(item.uri) === name);
-  if (!older) return;
-  older.delete();
-  await writeWhole(folder.createFile(name, XLSX_MIME), bytes);
-  removeQuietly(written);
+  older: File | null,
+): Promise<{ name: string; uri: string }> {
+  try {
+    const own = older?.exists ? older : null;
+    if (!own && !wasRenamed(folder, written, name)) return { name, uri: written.uri };
+    let wanted = withTime(name, savedAt);
+    if (own && (!mayReplace || mayReplace(await own.bytes()))) {
+      own.delete();
+      wanted = name;
+    }
+    const final = folder.createFile(wanted, XLSX_MIME);
+    await writeWhole(final, bytes);
+    removeQuietly(written);
+    return { name: nameIn(final.uri) ?? wanted, uri: final.uri };
+  } catch {
+    // The first copy is whole and stays, with the name that Android gave it.
+    return { name: nameIn(written.uri) ?? name, uri: written.uri };
+  }
 }
 
 async function writeToFolder(
+  db: SqlDb,
   uri: string,
-  name: string,
-  bytes: Uint8Array,
-): Promise<'saved' | 'no access' | 'failed'> {
+  file: ToSave,
+): Promise<{ name: string } | 'no access' | 'failed'> {
   let folder: Directory;
-  let file: File;
+  let written: File;
   try {
     folder = new Directory(uri);
-    file = folder.createFile(name, XLSX_MIME);
+    written = folder.createFile(file.name, XLSX_MIME);
   } catch {
     // The folder was deleted or moved, or the app's access to it was taken away.
     return 'no access';
   }
   try {
-    await writeWhole(file, bytes);
+    await writeWhole(written, file.bytes);
   } catch {
     return 'failed';
   }
-  try {
-    await replaceOlder(folder, name, file, bytes);
-  } catch {
-    // The new file is whole and in the folder, only its name ends in "(1)".
-  }
-  return 'saved';
+  const saved: SavedFile[] = JSON.parse((await getSetting(db, 'saved_files')) ?? '[]');
+  const older = saved.find(
+    (each) => each.folder === uri && each.name === file.name && each.owner === file.owner,
+  );
+  const settled = await settleName(folder, file, written, older ? new File(older.uri) : null);
+  const others = saved.filter((each) => each.folder !== uri || each.name !== settled.name);
+  const all = [...others, { folder: uri, owner: file.owner, ...settled }];
+  await setSetting(db, 'saved_files', JSON.stringify(all.slice(-MAX_SAVED_FILES)));
+  return settled;
 }
 
-/**
- * Writes the file into the folder the owner picked, and asks for a folder the
- * first time or when the picked one no longer works. `where` is the folder's name.
- */
-export async function saveToPhone(
-  db: SqlDb,
-  fileName: string,
-  bytes: Uint8Array,
-): Promise<{ ok: true; where: string } | Failure> {
-  try {
-    // The app's own copy, for sharing.
-    await new File(Paths.cache, fileName).write(bytes);
+type Saved = { ok: true; where: string; fileName: string };
 
+async function saveInFolder(db: SqlDb, file: ToSave): Promise<Saved | Failure> {
+  try {
     const known = await getSetting(db, 'backup_folder_uri');
     if (known !== null) {
-      const result = await writeToFolder(known, fileName, bytes);
-      if (result === 'saved') return { ok: true, where: folderName(known) };
+      const result = await writeToFolder(db, known, file);
       if (result === 'failed') return FAILED;
+      if (result !== 'no access') {
+        return { ok: true, where: folderName(known), fileName: result.name };
+      }
       await setSetting(db, 'backup_folder_uri', null);
     }
 
     const picked = (await Directory.pickDirectoryAsync()).uri;
-    const result = await writeToFolder(picked, fileName, bytes);
+    const result = await writeToFolder(db, picked, file);
     if (result === 'no access') return FAILED;
     await setSetting(db, 'backup_folder_uri', picked);
-    return result === 'saved' ? { ok: true, where: folderName(picked) } : FAILED;
+    if (result === 'failed') return FAILED;
+    return { ok: true, where: folderName(picked), fileName: result.name };
   } catch (error) {
     return wasCancelled(error) ? { ok: false, reason: 'cancelled' } : FAILED;
   }
+}
+
+/**
+ * Writes the file into the folder the owner picked, and asks for a folder the
+ * first time or when the picked one no longer works. `where` is the folder's
+ * name. `fileName` is the name that the file got: it has the time in it when
+ * an older file had to stay.
+ */
+export async function saveToPhone(db: SqlDb, file: ToSave): Promise<Saved | Failure> {
+  // The app's own copy, for sharing. It takes the place of an older one only at
+  // the end, so that a download that breaks off leaves the older one whole.
+  const copy = new File(Paths.cache, `new-${file.name}`);
+  try {
+    await copy.write(file.bytes);
+  } catch {
+    removeQuietly(copy);
+    return FAILED;
+  }
+  const saved = await saveInFolder(db, file);
+  if (!saved.ok) {
+    removeQuietly(copy);
+    return saved;
+  }
+  const shared = new File(Paths.cache, saved.fileName);
+  try {
+    await copy.move(shared, { overwrite: true });
+  } catch {
+    // The file is in the folder. Only an old copy must not be sent in its place.
+    removeQuietly(shared);
+  }
+  return saved;
 }
 
 /**
@@ -164,15 +249,41 @@ export async function pickExcelFile(): Promise<Uint8Array | null> {
   return (await pickExcel())?.bytes ?? null;
 }
 
+interface Dated {
+  id: string;
+  updatedAt: string;
+}
+
+/**
+ * True when everything in an older backup is also in `data`, unchanged or
+ * changed later. It is not after somebody was deleted or an older file restored.
+ */
+function holdsAllOf(data: AllData, older: Uint8Array, today: string): boolean {
+  const parsed = parseBackup(older, today);
+  if (!parsed.ok) return false;
+  const holds = (now: Dated[], before: Dated[]) => {
+    const changed = new Map(now.map((each) => [each.id, each.updatedAt]));
+    return before.every((each) => (changed.get(each.id) ?? '') >= each.updatedAt);
+  };
+  return holds(data.people, parsed.data.people) && holds(data.entries, parsed.data.entries);
+}
+
 /** Saves the full Excel file. Only a finished save counts as a backup. */
 export async function downloadBackup(
   db: SqlDb,
   now: Date,
 ): Promise<{ ok: true; fileName: string } | Failure> {
   try {
-    const fileName = backupFileName(now);
-    const saved = await saveToPhone(db, fileName, buildBackup(await getAllData(db), now));
+    const data = await getAllData(db);
+    const saved = await saveToPhone(db, {
+      name: backupFileName(now),
+      bytes: buildBackup(data, now),
+      savedAt: now,
+      owner: BACKUP_OWNER,
+      mayReplace: (older) => holdsAllOf(data, older, todayLocal(now)),
+    });
     if (!saved.ok) return saved;
+    const { fileName } = saved;
     await setSetting(db, 'last_backup_at', now.toISOString());
     await setSetting(db, 'last_backup_file', fileName);
     await notifyExcelSaved(fileName);
@@ -190,14 +301,20 @@ export async function downloadStatement(
   now: Date,
 ): Promise<{ ok: true; fileName: string } | Failure> {
   try {
-    const person = await getPersonSummary(db, personId);
-    if (!person) return FAILED;
-    const fileName = statementFileName(person.name, now);
-    const bytes = buildStatement(person, await listEntries(db, personId), now);
-    const saved = await saveToPhone(db, fileName, bytes);
+    const people = await listPeople(db);
+    const index = people.findIndex((each) => each.id === personId);
+    if (index < 0) return FAILED;
+    const person = people[index];
+    const addedBefore = people.slice(0, index).map((each) => each.name);
+    const saved = await saveToPhone(db, {
+      name: statementFileName(person.name, now, addedBefore),
+      bytes: buildStatement(person, await listEntries(db, personId), now),
+      savedAt: now,
+      owner: personId,
+    });
     if (!saved.ok) return saved;
-    await notifyExcelSaved(fileName);
-    return { ok: true, fileName };
+    await notifyExcelSaved(saved.fileName);
+    return { ok: true, fileName: saved.fileName };
   } catch {
     return FAILED;
   }

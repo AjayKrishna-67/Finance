@@ -1,0 +1,91 @@
+# The app lock: turn it on in the first run, start the app again, see the lock,
+# cancel, and unlock with the phone's PIN.
+#
+# The phone needs a PIN before this starts: adb shell locksettings set-pin 1234
+#
+# Android does not allow pictures of its PIN screen, so there is none here. A
+# fingerprint cannot be tested on an emulator in this way.
+#
+# It deletes the app's data first. Run it on an emulator, never on your own phone.
+appId: com.vishwa.lendingbook
+name: lock
+env:
+  PIN: ${PIN || "1234"}
+---
+- launchApp:
+    clearState: true
+    permissions:
+      notifications: unset
+
+# Turn the lock on. Android asks for the PIN once, with the title "Unlock Vishwa".
+- extendedWaitUntil:
+    visible:
+      id: welcome-start
+    timeout: 90000
+- tapOn:
+    id: welcome-start
+- tapOn:
+    id: onb-skip
+- tapOn:
+    id: onb-lock-on
+- extendedWaitUntil:
+    visible: Unlock Vishwa
+    timeout: 30000
+- inputText: ${PIN}
+- pressKey: Enter
+- extendedWaitUntil:
+    visible:
+      id: home-add-person
+    timeout: 30000
+
+# A new start asks at once, and shows nothing of the app
+- launchApp:
+    permissions:
+      notifications: unset
+- extendedWaitUntil:
+    visible: Unlock Vishwa
+    timeout: 90000
+- assertNotVisible:
+    id: home-add-person
+
+# Cancel. The first "back" may only close the keyboard. A "back" on the lock
+# itself leaves the app, so the second one is pressed only when it is needed.
+- back
+- extendedWaitUntil:
+    notVisible: Unlock Vishwa
+    timeout: 5000
+    optional: true
+- runFlow:
+    when:
+      visible: Unlock Vishwa
+    commands:
+      - back
+- assertNotVisible: Unlock Vishwa
+- assertVisible:
+    id: lock-unlock
+- assertVisible: Could not unlock. Try again.
+- assertNotVisible:
+    id: home-add-person
+- takeScreenshot: 01-locked
+
+# Unlock with the PIN
+- tapOn:
+    id: lock-unlock
+- extendedWaitUntil:
+    visible: Unlock Vishwa
+    timeout: 30000
+- inputText: ${PIN}
+- pressKey: Enter
+- extendedWaitUntil:
+    visible:
+      id: home-add-person
+    timeout: 30000
+- assertNotVisible:
+    id: lock-unlock
+- takeScreenshot: 02-unlocked
+- tapOn:
+    id: tab-settings
+- assertVisible:
+    id: settings-lock
+    checked: true
+- takeScreenshot: 03-settings

@@ -1,5 +1,5 @@
-import { checkChange, sortEntries, type Change, type EntryError } from '@/domain/ledger';
-import { dueDateAfterPayment } from '@/domain/status';
+import { checkChange, sortEntries, totals, type Change, type EntryError } from '@/domain/ledger';
+import { dueDateWhenAnswered } from '@/domain/status';
 import type { AllData, Entry, EntryType, Mode, Person, PersonSummary } from '@/domain/types';
 import { newId } from '@/platform/ids';
 
@@ -260,7 +260,9 @@ export async function getEntry(db: SqlDb, id: string): Promise<Entry | null> {
 
 /**
  * Throws `EntryRuleError` when the rules refuse the entry, and
- * `person_not_found`. A payment also clears a due date of today or earlier.
+ * `person_not_found`. A due date of today or earlier is cleared by a payment,
+ * and by new money for a person who had paid everything: that date was for the
+ * older money, and the new money would be shown as late at once.
  */
 export async function addEntry(db: SqlDb, input: EntryInput, today: string): Promise<Entry> {
   return db.transaction(async (tx) => {
@@ -280,8 +282,9 @@ export async function addEntry(db: SqlDb, input: EntryInput, today: string): Pro
     };
     assertAllowed(existing, { kind: 'add', entry }, today);
     await insertEntry(tx, entry);
-    if (entry.type === 'paid') {
-      const nextDueDate = dueDateAfterPayment(person.nextDueDate, today);
+    const wasSettled = existing.length > 0 && totals(existing).balance === 0;
+    if (entry.type === 'paid' || wasSettled) {
+      const nextDueDate = dueDateWhenAnswered(person.nextDueDate, today);
       if (nextDueDate !== person.nextDueDate) await updatePerson(tx, person.id, { nextDueDate });
     }
     return entry;
@@ -366,7 +369,9 @@ export type SettingKey =
   | 'reminder_time'
   | 'last_backup_at'
   | 'last_backup_file'
-  | 'backup_folder_uri';
+  | 'backup_folder_uri'
+  /** The files this app wrote into picked folders. Only `platform/files` uses it. */
+  | 'saved_files';
 
 export const SETTING_DEFAULTS: Record<SettingKey, string | null> = {
   first_run_done: null,
@@ -377,6 +382,7 @@ export const SETTING_DEFAULTS: Record<SettingKey, string | null> = {
   last_backup_at: null,
   last_backup_file: null,
   backup_folder_uri: null,
+  saved_files: null,
 };
 
 /** The saved value, or the default when none is saved. */

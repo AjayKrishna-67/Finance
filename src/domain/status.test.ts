@@ -1,4 +1,4 @@
-import { dueDateAfterPayment, personStatus, sortPeople, statusLabel } from '@/domain/status';
+import { dueDateWhenAnswered, personStatus, sortPeople, statusLabel } from '@/domain/status';
 import type { PersonSummary } from '@/domain/types';
 
 const TODAY = '2026-12-17';
@@ -125,17 +125,17 @@ describe('sortPeople', () => {
   });
 });
 
-describe('dueDateAfterPayment', () => {
+describe('dueDateWhenAnswered', () => {
   it('clears a due date that is today or earlier', () => {
-    expect(dueDateAfterPayment('2026-12-12', TODAY)).toBeNull();
-    expect(dueDateAfterPayment(TODAY, TODAY)).toBeNull();
+    expect(dueDateWhenAnswered('2026-12-12', TODAY)).toBeNull();
+    expect(dueDateWhenAnswered(TODAY, TODAY)).toBeNull();
   });
 
   it('keeps a due date still to come', () => {
-    expect(dueDateAfterPayment('2026-12-18', TODAY)).toBe('2026-12-18');
+    expect(dueDateWhenAnswered('2026-12-18', TODAY)).toBe('2026-12-18');
   });
 
   it('stays empty when there was none', () => {
-    expect(dueDateAfterPayment(null, TODAY)).toBeNull();
+    expect(dueDateWhenAnswered(null, TODAY)).toBeNull();
   });
 });

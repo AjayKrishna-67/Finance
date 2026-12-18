@@ -66,7 +66,10 @@ export function sortPeople(people: PersonSummary[], today: string): PersonSummar
     .map(({ person }) => person);
 }
 
-/** A payment answers a due date that is today or earlier; a later one is kept. */
-export function dueDateAfterPayment(nextDueDate: string | null, today: string): string | null {
+/**
+ * The due date to keep once what it was set for has happened, such as a payment:
+ * one of today or earlier is done with, a later one is kept.
+ */
+export function dueDateWhenAnswered(nextDueDate: string | null, today: string): string | null {
   return nextDueDate !== null && nextDueDate > today ? nextDueDate : null;
 }

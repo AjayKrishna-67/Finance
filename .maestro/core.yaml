@@ -1,0 +1,173 @@
+# The main path: first run, add a person, give money, take a payment, refuse a
+# payment that is too big, edit the person, and open every tab.
+#
+# It deletes the app's data first. Run it on an emulator, never on your own phone.
+appId: com.vishwa.lendingbook
+name: core
+env:
+  # The date on the phone, for example "17 Dec 2026".
+  TODAY: ${TODAY || ".*"}
+---
+- launchApp:
+    clearState: true
+    # Maestro allows every permission unless told otherwise. "Not now" below must
+    # be the real answer.
+    permissions:
+      notifications: unset
+
+# First run
+- extendedWaitUntil:
+    visible:
+      id: welcome-start
+    timeout: 90000
+- takeScreenshot: 01-welcome
+- tapOn:
+    id: welcome-start
+- assertVisible:
+    id: onb-allow
+- takeScreenshot: 02-reminders
+- tapOn:
+    id: onb-skip
+- assertVisible:
+    id: onb-lock-on
+- takeScreenshot: 03-app-lock-offer
+- tapOn:
+    id: onb-lock-skip
+- assertVisible: No people yet. Tap Add person to start.
+- takeScreenshot: 04-home-empty
+
+# Add a person. Saving opens that person's screen.
+- tapOn:
+    id: home-add-person
+- tapOn:
+    id: personform-name
+- inputText: Ravi Kumar
+- takeScreenshot: 05-add-person
+- tapOn:
+    id: personform-save
+- assertVisible: No entries yet. Tap Give money to start.
+
+# Give 50,000. The commas are added while typing.
+- tapOn:
+    id: person-give
+# The button is read out as "Date, Today, ...".
+- assertVisible: .*Today, ${TODAY}
+- tapOn:
+    id: entry-amount
+- inputText: '50000'
+- assertVisible:
+    id: entry-amount
+    text: '50,000'
+- takeScreenshot: 06-give-money
+- tapOn:
+    id: entry-save
+- assertVisible:
+    id: person-balance
+    text: ₹50,000
+
+# Get 5,000 back. The new balance is shown before saving.
+- tapOn:
+    id: person-pay
+# The button is read out as "Date, Today, ...".
+- assertVisible: .*Today, ${TODAY}
+- tapOn:
+    id: entry-amount
+- inputText: '5000'
+- takeScreenshot: 07-add-payment
+- scrollUntilVisible:
+    element:
+      id: entry-after
+- assertVisible:
+    id: entry-after
+    text: ₹45,000
+- tapOn:
+    id: entry-save
+- assertVisible: Set the next due date?
+- takeScreenshot: 08-next-due-date
+- tapOn: Not now
+- assertVisible:
+    id: person-balance
+    text: ₹45,000
+- assertVisible:
+    id: person-paid
+    text: ₹5,000
+- assertVisible:
+    id: person-given
+    text: ₹50,000
+- takeScreenshot: 09-person
+
+# 45,001 is more than the balance, so it is refused and nothing is saved.
+- tapOn:
+    id: person-pay
+- tapOn:
+    id: entry-amount
+- inputText: '45001'
+- tapOn:
+    id: entry-save
+- assertVisible:
+    id: entry-error
+    text: Payment is more than the balance. Balance is ₹45,000.
+- takeScreenshot: 10-payment-refused
+- tapOn: Close without saving
+- assertVisible:
+    id: person-balance
+    text: ₹45,000
+- assertVisible:
+    id: entry-row-1
+- assertNotVisible:
+    id: entry-row-2
+
+# Edit the person
+- tapOn:
+    id: person-menu
+- tapOn:
+    id: person-edit
+- tapOn:
+    id: personform-phone
+- inputText: '9876543210'
+- takeScreenshot: 11-edit-person
+- tapOn:
+    id: personform-save
+- assertVisible: '9876543210'
+- assertVisible:
+    id: person-balance
+    text: ₹45,000
+
+# Home shows the same balance
+- tapOn: Back to people
+- assertVisible:
+    id: home-total
+    text: ₹45,000
+- assertVisible:
+    text: ₹45,000
+    childOf:
+      id: person-row-Ravi Kumar
+- takeScreenshot: 12-home
+
+# The other tabs
+- tapOn:
+    id: tab-backup
+- assertVisible:
+    id: backup-last
+    text: Not downloaded yet
+- takeScreenshot: 13-excel-and-backup
+- tapOn:
+    id: tab-settings
+- assertVisible:
+    id: settings-lock
+    checked: false
+- assertVisible: Reminders are blocked in phone settings.
+- takeScreenshot: 14-settings
+
+# After a restart the data is still there and the first run does not come back.
+- launchApp:
+    permissions:
+      notifications: unset
+- extendedWaitUntil:
+    visible:
+      id: home-total
+      text: ₹45,000
+    timeout: 60000
+- assertVisible:
+    id: person-row-Ravi Kumar
+- takeScreenshot: 15-home-after-restart

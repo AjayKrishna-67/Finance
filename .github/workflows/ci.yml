@@ -20,7 +20,16 @@ jobs:
       fail-fast: false
       matrix:
         task: [typecheck, lint, test]
-    name: ${{ matrix.task }}
+        tz: [UTC]
+        # A date that shifts by a day shows only east or west of UTC.
+        include:
+          - task: test
+            tz: Asia/Kolkata
+          - task: test
+            tz: America/Los_Angeles
+    name: ${{ matrix.task }}${{ matrix.task == 'test' && format(' ({0})', matrix.tz) || '' }}
+    env:
+      TZ: ${{ matrix.tz }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7

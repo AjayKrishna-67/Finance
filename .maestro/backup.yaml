@@ -1,0 +1,197 @@
+# The Excel file brings the data back: download it into a new folder, delete the
+# app's data, then restore from the file.
+#
+# The folder picker, the file picker and the reminder question belong to Android,
+# so their buttons are found by the words on them. The words are those of Android
+# 14 in English.
+#
+# It deletes the app's data first. Run it on an emulator, never on your own phone.
+appId: com.vishwa.lendingbook
+name: backup
+env:
+  # The date on the phone, for example "17 Dec 2026".
+  TODAY: ${TODAY || ".*"}
+  # The name that Android's file picker gives to the phone's own storage.
+  STORAGE: ${STORAGE || "Internal storage"}
+---
+- launchApp:
+    clearState: true
+    permissions:
+      notifications: unset
+
+# First run, this time with reminders allowed in Android's own question
+- extendedWaitUntil:
+    visible:
+      id: welcome-start
+    timeout: 90000
+- tapOn:
+    id: welcome-start
+- tapOn:
+    id: onb-allow
+- extendedWaitUntil:
+    visible: Allow
+    timeout: 30000
+- takeScreenshot: 01-reminder-question
+- tapOn: Allow
+- tapOn:
+    id: onb-lock-skip
+
+# One person who was given 50,000
+- tapOn:
+    id: home-add-person
+- tapOn:
+    id: personform-name
+- inputText: Ravi Kumar
+- tapOn:
+    id: personform-save
+- tapOn:
+    id: person-give
+- tapOn:
+    id: entry-amount
+- inputText: '50000'
+- tapOn:
+    id: entry-save
+- assertVisible:
+    id: person-balance
+    text: ₹50,000
+- tapOn: Back to people
+
+# First download: Android asks for a folder, and a new one is made
+- tapOn:
+    id: tab-backup
+- tapOn:
+    id: backup-download
+- assertVisible: Choose a folder for your Excel files.
+- takeScreenshot: 02-choose-folder
+- tapOn: Choose folder
+- extendedWaitUntil:
+    visible: New folder
+    timeout: 60000
+- takeScreenshot: 03-folder-picker
+- tapOn: New folder
+- tapOn:
+    id: android:id/text1
+- inputText: Vishwa
+- takeScreenshot: 04-new-folder
+- tapOn: OK
+# The button stays off until the new folder is open.
+- tapOn:
+    text: Use this folder
+    enabled: true
+- assertVisible: Allow Vishwa to access files in Vishwa.*
+- takeScreenshot: 05-allow-folder
+- tapOn: Allow
+- extendedWaitUntil:
+    visible:
+      id: backup-message
+      text: Excel downloaded. Vishwa-backup-.*xlsx
+    timeout: 60000
+- assertVisible:
+    id: backup-last
+    # The dots stand for the brackets, which mean something else in a pattern.
+    text: Last download. ${TODAY} .today.
+- takeScreenshot: 06-downloaded
+
+# A payment, then a second download on the same day. It must replace the first
+# file, and it must not ask for a folder again.
+- tapOn:
+    id: tab-people
+- tapOn:
+    id: person-row-Ravi Kumar
+- tapOn:
+    id: person-pay
+- tapOn:
+    id: entry-amount
+- inputText: '5000'
+- tapOn:
+    id: entry-save
+- tapOn: Not now
+- assertVisible:
+    id: person-balance
+    text: ₹45,000
+- tapOn: Back to people
+- tapOn:
+    id: tab-backup
+- tapOn:
+    id: backup-download
+- extendedWaitUntil:
+    visible:
+      id: backup-message
+      text: Excel downloaded. Vishwa-backup-.*xlsx
+    timeout: 60000
+
+# Delete the app's data, as if the app was installed again
+- launchApp:
+    clearState: true
+    permissions:
+      notifications: unset
+- extendedWaitUntil:
+    visible:
+      id: welcome-restore
+    timeout: 90000
+- tapOn:
+    id: welcome-restore
+
+# The file picker starts in "Recent", so go to the folder through its menu
+- extendedWaitUntil:
+    visible: Show roots
+    timeout: 60000
+- tapOn: Show roots
+- tapOn: ${STORAGE}|Internal storage
+- scrollUntilVisible:
+    element:
+      id: android:id/title
+      text: Vishwa
+    timeout: 60000
+- tapOn:
+    id: android:id/title
+    text: Vishwa
+- assertVisible:
+    id: android:id/title
+    text: Vishwa-backup-.*xlsx
+- takeScreenshot: 07-file-picker
+- tapOn:
+    id: android:id/title
+    text: Vishwa-backup-.*xlsx
+
+# The file holds the payment, so it is the second one
+- extendedWaitUntil:
+    visible:
+      id: restore-balance
+      text: ₹45,000
+    timeout: 60000
+- assertVisible:
+    id: restore-people
+    text: '1'
+- assertVisible:
+    id: restore-entries
+    text: '2'
+- assertVisible: File is good. The app can read it.
+- takeScreenshot: 08-restore-check
+- tapOn:
+    id: restore-confirm
+- tapOn:
+    id: onb-skip
+- tapOn:
+    id: onb-lock-skip
+
+# The person, the balance and both entries are back
+- assertVisible:
+    id: home-total
+    text: ₹45,000
+- assertVisible:
+    text: ₹45,000
+    childOf:
+      id: person-row-Ravi Kumar
+- takeScreenshot: 09-home-restored
+- tapOn:
+    id: person-row-Ravi Kumar
+- assertVisible:
+    id: person-balance
+    text: ₹45,000
+- assertVisible:
+    id: person-given
+    text: ₹50,000
+- assertVisible:
+    id: entry-row-1
+- takeScreenshot: 10-person-restored
