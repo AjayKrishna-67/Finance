@@ -9,6 +9,7 @@ APP=com.vishwa.lendingbook
 APK=Vishwa.apk
 OUT=e2e-output
 TIME_ZONE=Asia/Kolkata
+LAUNCHER=com.google.android.apps.nexuslauncher
 PIN=1234
 
 MAESTRO_VERSION=2.14.0
@@ -100,6 +101,16 @@ prepare_emulator() {
   # A slow emulator shows "Pixel Launcher isn't responding" over the app. With
   # this setting Android closes such a program and shows no popup.
   adb shell settings put global hide_error_dialogs 1
+  # The setting does not close a popup that is already open, and the launcher can
+  # freeze while the emulator starts. The flows never use the home screen, so the
+  # launcher is turned off. Its process ends, and its popup goes with it.
+  if adb shell pm disable-user --user 0 "$LAUNCHER" | grep -q disabled; then
+    echo "The home screen app $LAUNCHER is turned off for the test."
+  else
+    echo "::warning::The home screen app could not be turned off; it is only stopped."
+    adb shell am force-stop "$LAUNCHER"
+  fi
+  sleep 3
   # The keyboard can offer a lesson about writing with a pen.
   adb shell settings put secure stylus_handwriting_enabled 0
   # The PIN that is set later would lock a sleeping phone.
@@ -129,14 +140,18 @@ front_window() {
 
 # A popup from before the setting above stays until its program is closed. One
 # that is about our own app is left alone, and the log has the reason for it.
+# All windows are searched, because a popup about a program that has no focused
+# window does not get the focus itself.
 close_other_popups() {
   local name
-  name=$(front_window | sed -nE 's/^Application (Not Responding|Error): ([A-Za-z0-9._]+).*/\2/p')
-  if [ -n "$name" ] && [ "$name" != "$APP" ]; then
+  for name in $(adb shell dumpsys window windows | tr -d '\r' |
+    sed -nE 's/.*Window\{[^ ]+ [^ ]+ Application (Not Responding|Error): ([A-Za-z0-9._]+)\}.*/\2/p' |
+    sort -u); do
+    [ "$name" = "$APP" ] && continue
     echo "Closing $name, which shows an error popup."
     adb shell am force-stop "$name"
     sleep 2
-  fi
+  done
 }
 
 app_is_in_front() { [[ "$(front_window)" == "$APP/"* ]]; }
