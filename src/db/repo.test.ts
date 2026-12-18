@@ -9,6 +9,7 @@ import {
   getEntry,
   getPersonSummary,
   getSetting,
+  listAllEntries,
   listEntries,
   listPeople,
   replaceAllData,
@@ -155,6 +156,25 @@ describe('people', () => {
 });
 
 describe('entries', () => {
+  it("lists everybody's entries newest first, with the person's name", async () => {
+    const ravi = await addRavi();
+    const meena = await createPerson(db, { name: 'Meena' });
+    await add(meena.id, 'given', 1000, '2026-12-16');
+    const all = await listAllEntries(db);
+    expect(all.map((e) => [e.personName, e.date, e.type, e.amount])).toEqual([
+      ['Meena', '2026-12-16', 'given', 1000],
+      ['Ravi Kumar', '2026-12-14', 'paid', 5000],
+      ['Ravi Kumar', '2026-12-10', 'paid', 5000],
+      ['Ravi Kumar', '2026-12-01', 'paid', 5000],
+      ['Ravi Kumar', '2026-11-22', 'given', 20000],
+      ['Ravi Kumar', '2026-11-15', 'paid', 5000],
+      ['Ravi Kumar', '2026-11-01', 'given', 30000],
+    ]);
+    expect(all[1].personId).toBe(ravi.id);
+    await updatePerson(db, meena.id, { name: 'Meena S.' });
+    expect((await listAllEntries(db))[0].personName).toBe('Meena S.');
+  });
+
   it('lists entries oldest first and sums them', async () => {
     const ravi = await addRavi();
     const entries = await listEntries(db, ravi.id);

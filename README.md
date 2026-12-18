@@ -50,7 +50,8 @@ The lock picture was taken after the unlock was cancelled, so it shows "Could no
 | People | See the total and all people. Search by name or phone. Show all, pending or settled people. Tap `Add person`. |
 | One person | See the balance and every entry. Tap `Give money` or `Add payment`. Set the next due date. Tap `This person’s Excel` to make a file for them. The three dots at the top are for editing or deleting the person. |
 | Add payment, Give money | Enter the amount, the date and how it was paid. |
-| Excel and backup | Download all data, send the last file, or get data back. |
+| Entries | Every entry of every person, newest first. Find entries by person name, show only money given or only payments, and choose a From and To date. The totals at the top are for the entries shown. Tap an entry to change it. |
+| Excel and backup | The `Excel` tab. Download all data, send the last file, or get data back. |
 | Settings | Turn the lock and the reminders on or off. Set the reminder time. |
 | Lock | Opens only with your fingerprint, or your phone's PIN or pattern. |
 
@@ -80,7 +81,7 @@ You need a phone with Android 7 or newer. Each new version is tested on an Andro
 
 ### Download
 
-1. Open `Excel and backup` and tap `Download Excel`.
+1. Open the `Excel` tab and tap `Download Excel`.
 2. The first time, the app asks for a folder. Tap `Choose folder`.
 3. Make a new folder named `Vishwa`. It opens by itself. Tap `Use this folder`, then `Allow`. Android does not let an app use the main storage folder itself, or the top of the Download folder, so a folder of its own is needed.
 4. The app shows `Excel downloaded` with the name of the file, for example `Vishwa-backup-2026-12-17.xlsx`.
@@ -93,7 +94,7 @@ The file of that day is not replaced when it holds something that the new one do
 
 ### Get your data back
 
-1. On a new phone, or after you install the app again, tap `Restore from Excel file` on the first screen. If the app is already in use, open `Excel and backup` and tap `Choose Excel file`.
+1. On a new phone, or after you install the app again, tap `Restore from Excel file` on the first screen. If the app is already in use, open the `Excel` tab and tap `Choose Excel file`.
 2. Choose your newest `Vishwa-backup` file.
 3. The app checks the file and shows how many people and entries are in it, and the balance to collect. Nothing is changed yet.
 4. Tap `Restore this data`.
@@ -110,15 +111,16 @@ Know this before you restore:
 | Sheet | What it holds |
 | --- | --- |
 | Summary | For reading. One row for each person: name, phone, given, paid, balance, next due date. The last row is the total. |
+| All entries | For reading. Every entry of every person, newest first: name, date, given, paid, how it was paid, and the note. |
 | People | All details of each person. The app needs this sheet for a restore. |
-| Entries | Every entry. The app needs this sheet for a restore. |
+| Entries | Every entry, with the person's name beside it. The app needs this sheet for a restore. It takes the names from the People sheet, so changing a name here changes nothing. |
 | Info | The app's name, the date and time of the download, and the number of people and entries. |
 
 You can open the file in Excel or Google Sheets to read it. It is better not to change it.
 
 ### The file for one person
 
-`This person’s Excel` makes a different file, for example `Statement-Ravi-Kumar-2026-12-17.xlsx`. It has one sheet with that person's name, phone, totals and entries, **with your notes on those entries**. Nobody else is in it. This file cannot bring your data back.
+`This person’s Excel` makes a different file, for example `Statement-Ravi-Kumar-2026-12-17.xlsx`. It has one sheet with that person's name, phone, totals and entries, with the name on each entry row, **and your notes on those entries**. Nobody else is in it. This file cannot bring your data back.
 
 Two people with the same name get two different files: the one added later has a number in the name, for example `Statement-Ravi-2-2026-12-17.xlsx`.
 
@@ -206,7 +208,7 @@ The artifact `vishwa-apk` is there as soon as the build is done, even when the e
 
 | Flow | What it checks |
 | --- | --- |
-| `.maestro/core.yaml` | First run, add a person, give ₹50,000, take ₹5,000, refuse ₹45,001, edit the person, open all tabs, restart |
+| `.maestro/core.yaml` | First run, add a person, give ₹50,000, take ₹5,000, refuse ₹45,001, edit the person, find the entries in the Entries tab with a filter, open all tabs, restart |
 | `.maestro/backup.yaml` | Download Excel into a new folder with Android's own picker, download again on the same day, delete the app's data, restore from the file, check the person and the balance |
 | `.maestro/lock.yaml` | Turn on the lock with a phone PIN, restart, see the lock, cancel, unlock with the PIN |
 

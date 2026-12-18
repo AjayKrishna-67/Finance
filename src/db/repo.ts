@@ -1,3 +1,4 @@
+import { newestFirst, type EntryWithPerson } from '@/domain/entryFilter';
 import { checkChange, sortEntries, totals, type Change, type EntryError } from '@/domain/ledger';
 import { dueDateWhenAnswered } from '@/domain/status';
 import type { AllData, Entry, EntryType, Mode, Person, PersonSummary } from '@/domain/types';
@@ -251,6 +252,14 @@ function nextCreatedAt(existing: Entry[]): string {
 export async function listEntries(db: SqlDb, personId: string): Promise<Entry[]> {
   const rows = await db.all<EntryRow>('SELECT * FROM entries WHERE person_id = ?', [personId]);
   return sortEntries(rows.map(toEntry));
+}
+
+/** Everybody's entries with the person's name, newest first. */
+export async function listAllEntries(db: SqlDb): Promise<EntryWithPerson[]> {
+  const rows = await db.all<EntryRow & { person_name: string }>(
+    'SELECT e.*, p.name AS person_name FROM entries e JOIN people p ON p.id = e.person_id',
+  );
+  return newestFirst(rows.map((row) => ({ ...toEntry(row), personName: row.person_name })));
 }
 
 export async function getEntry(db: SqlDb, id: string): Promise<Entry | null> {

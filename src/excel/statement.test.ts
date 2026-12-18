@@ -54,24 +54,24 @@ describe('buildStatement', () => {
   const rows = (...args: Parameters<typeof workbook>): unknown[][] =>
     utils.sheet_to_json(workbook(...args).Sheets.Statement, { header: 1, defval: null });
 
-  const header = ['Date', 'Given', 'Paid', 'Balance', 'Mode', 'Note'];
+  const header = ['Name', 'Date', 'Given', 'Paid', 'Balance', 'Mode', 'Note'];
 
   it('is one sheet with the totals, then every entry with the running balance', () => {
     expect(workbook().SheetNames).toEqual(['Statement']);
     expect(rows()).toEqual([
-      ['Ravi Kumar', null, null, null, null, null],
-      ['98400 00001', null, null, null, null, null],
-      ['Given', 50000, null, null, null, null],
-      ['Paid', 20000, null, null, null, null],
-      ['Balance', 30000, null, null, null, null],
-      [null, null, null, null, null, null],
+      ['Ravi Kumar', null, null, null, null, null, null],
+      ['98400 00001', null, null, null, null, null, null],
+      ['Given', 50000, null, null, null, null, null],
+      ['Paid', 20000, null, null, null, null, null],
+      ['Balance', 30000, null, null, null, null, null],
+      [null, null, null, null, null, null, null],
       header,
-      ['1 Nov 2026', 30000, null, 30000, 'Bank', null],
-      ['15 Nov 2026', null, 5000, 25000, 'Cash', null],
-      ['22 Nov 2026', 20000, null, 45000, 'Cash', 'For the new shelf'],
-      ['1 Dec 2026', null, 5000, 40000, 'UPI', null],
-      ['10 Dec 2026', null, 5000, 35000, 'Cash', null],
-      ['14 Dec 2026', null, 5000, 30000, 'UPI', null],
+      ['Ravi Kumar', '1 Nov 2026', 30000, null, 30000, 'Bank', null],
+      ['Ravi Kumar', '15 Nov 2026', null, 5000, 25000, 'Cash', null],
+      ['Ravi Kumar', '22 Nov 2026', 20000, null, 45000, 'Cash', 'For the new shelf'],
+      ['Ravi Kumar', '1 Dec 2026', null, 5000, 40000, 'UPI', null],
+      ['Ravi Kumar', '10 Dec 2026', null, 5000, 35000, 'Cash', null],
+      ['Ravi Kumar', '14 Dec 2026', null, 5000, 30000, 'UPI', null],
     ]);
   });
 

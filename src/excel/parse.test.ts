@@ -82,7 +82,7 @@ describe('a file saved again by a spreadsheet app', () => {
     const bytes = edited(({ People, Entries }) => {
       for (const [sheet, column] of [
         [People, 'E'],
-        [Entries, 'E'],
+        [Entries, 'F'],
       ] as const) {
         for (const address of Object.keys(sheet)) {
           if (!address.startsWith(column) || address === `${column}1`) continue;
@@ -90,18 +90,18 @@ describe('a file saved again by a spreadsheet app', () => {
         }
       }
       for (const address of Object.keys(Entries)) {
-        if (!address.startsWith('D') || address === 'D1') continue;
+        if (!address.startsWith('E') || address === 'E1') continue;
         Entries[address] = { t: 's', v: String(Entries[address].v) };
       }
     });
-    expect(read(bytes).Sheets.Entries.E2.t).toBe('n');
+    expect(read(bytes).Sheets.Entries.F2.t).toBe('n');
     expect(parseBackup(bytes, TODAY)).toMatchObject({ ok: true, data: allData });
   });
 
   it('reads amounts as text with commas, numbers for names and true for the reminder', () => {
     const result = parseBackup(
       edited(({ People, Entries }) => {
-        utils.sheet_add_aoa(Entries, [['30,000']], { origin: 'D2' });
+        utils.sheet_add_aoa(Entries, [['30,000']], { origin: 'E2' });
         utils.sheet_add_aoa(People, [[12345, 9840000001]], { origin: 'B2' });
         utils.sheet_add_aoa(People, [[false]], { origin: 'F2' });
         utils.sheet_add_aoa(People, [[true]], { origin: 'F3' });
@@ -116,6 +116,22 @@ describe('a file saved again by a spreadsheet app', () => {
       reminderOn: false,
     });
     expect(result.data.people[1].reminderOn).toBe(true);
+  });
+
+  it('reads an older backup that has no person_name and no All entries sheet', () => {
+    const bytes = edited((sheets, wb) => {
+      const rows: unknown[][] = utils.sheet_to_json(sheets.Entries, { header: 1, defval: null });
+      expect(rows[0][2]).toBe('person_name');
+      sheets.Entries = utils.aoa_to_sheet(rows.map((row) => row.filter((_, i) => i !== 2)));
+      delete sheets['All entries'];
+      wb.SheetNames.splice(wb.SheetNames.indexOf('All entries'), 1);
+    });
+    expect(parseBackup(bytes, TODAY)).toMatchObject({ ok: true, data: allData });
+  });
+
+  it('takes names from the People sheet, not from person_name in Entries', () => {
+    const bytes = withCells('Entries', { C2: 'Somebody else', C3: '' });
+    expect(parseBackup(bytes, TODAY)).toMatchObject({ ok: true, data: allData });
   });
 
   it('follows the column names, not their order', () => {
@@ -141,7 +157,7 @@ describe('a file saved again by a spreadsheet app', () => {
       edited((sheets) => {
         const rows: unknown[][] = utils.sheet_to_json(sheets.Entries, { header: 1, defval: null });
         rows.splice(1, 0, [null], ['']);
-        rows[4][3] = amount;
+        rows[4][4] = amount;
         sheets.Entries = utils.aoa_to_sheet(rows);
       });
     expect(parseBackup(shifted(5000), TODAY)).toMatchObject({ ok: true, data: allData });
@@ -149,7 +165,7 @@ describe('a file saved again by a spreadsheet app', () => {
   });
 
   it('gives a row without a saved time the time of the file', () => {
-    const result = parseBackup(withCells('Entries', { H15: '', I15: 'later' }), TODAY);
+    const result = parseBackup(withCells('Entries', { I15: '', J15: 'later' }), TODAY);
     if (!result.ok) throw new Error(JSON.stringify(result.problems));
     expect(result.data.entries[13]).toMatchObject({
       createdAt: SAVED_AT.toISOString(),
@@ -206,33 +222,33 @@ describe('a backup with mistakes', () => {
   // Row 3 of Entries is Ravi's first payment; row 4 is his second loan.
   it.each<[string, string, Record<string, string | number>, number, string]>([
     ['unknown person', 'Entries', { B4: 'nobody' }, 4, 'This person is not in the People sheet.'],
-    ['bad type', 'Entries', { C4: 'lent' }, 4, 'Type must be given or paid.'],
-    ['bad mode', 'Entries', { F4: 'gold' }, 4, 'Mode must be cash, upi or bank.'],
+    ['bad type', 'Entries', { D4: 'lent' }, 4, 'Type must be given or paid.'],
+    ['bad mode', 'Entries', { G4: 'gold' }, 4, 'Mode must be cash, upi or bank.'],
     [
       'amount 0',
       'Entries',
-      { D4: 0 },
+      { E4: 0 },
       4,
       'Amount must be a whole number from 1 to 99,99,99,999.',
     ],
     [
       'amount 500.5',
       'Entries',
-      { D4: 500.5 },
+      { E4: 500.5 },
       4,
       'Amount must be a whole number from 1 to 99,99,99,999.',
     ],
     [
       'amount too large',
       'Entries',
-      { D4: 1000000000 },
+      { E4: 1000000000 },
       4,
       'Amount must be a whole number from 1 to 99,99,99,999.',
     ],
-    ['no amount', 'Entries', { D4: '' }, 4, 'Amount must be a whole number from 1 to 99,99,99,999.'],
-    ['date in the future', 'Entries', { E7: '2026-12-18' }, 7, 'Date cannot be after today.'],
-    ['date that does not exist', 'Entries', { E4: '2026-02-30' }, 4, 'Date is not valid.'],
-    ['balance below zero', 'Entries', { D5: 45001 }, 5, 'Balance goes below zero here.'],
+    ['no amount', 'Entries', { E4: '' }, 4, 'Amount must be a whole number from 1 to 99,99,99,999.'],
+    ['date in the future', 'Entries', { F7: '2026-12-18' }, 7, 'Date cannot be after today.'],
+    ['date that does not exist', 'Entries', { F4: '2026-02-30' }, 4, 'Date is not valid.'],
+    ['balance below zero', 'Entries', { E5: 45001 }, 5, 'Balance goes below zero here.'],
     ['entry id used twice', 'Entries', { A4: 'r1' }, 4, 'This id is used more than once.'],
     ['empty entry id', 'Entries', { A4: '' }, 4, 'The id is empty.'],
     ['person id used twice', 'People', { A7: 'p-ravi', B7: 'Copy' }, 7, 'This id is used more than once.'],
@@ -245,14 +261,14 @@ describe('a backup with mistakes', () => {
 
   it('names the first row below zero in date order', () => {
     // The first loan moves after the first payment, so that payment is at fault.
-    expect(problemsOf(withCells('Entries', { E2: '2026-11-20' }))).toEqual([
+    expect(problemsOf(withCells('Entries', { F2: '2026-11-20' }))).toEqual([
       { sheet: 'Entries', row: 3, message: 'Balance goes below zero here.' },
     ]);
   });
 
   it('refuses a date cell after today', () => {
     const bytes = edited(({ Entries }) => {
-      Entries.E7 = { t: 'n', v: dateSerial('2026-12-18'), z: 'yyyy-mm-dd' };
+      Entries.F7 = { t: 'n', v: dateSerial('2026-12-18'), z: 'yyyy-mm-dd' };
     });
     expect(problemsOf(bytes)).toEqual([
       { sheet: 'Entries', row: 7, message: 'Date cannot be after today.' },
@@ -260,7 +276,7 @@ describe('a backup with mistakes', () => {
   });
 
   it('names a missing column', () => {
-    expect(problemsOf(withCells('Entries', { D1: 'money' }))).toEqual([
+    expect(problemsOf(withCells('Entries', { E1: 'money' }))).toEqual([
       { sheet: 'Entries', row: 1, message: 'Column "amount" is missing.' },
     ]);
     expect(problemsOf(withCells('People', { B1: 'title' }))).toEqual([

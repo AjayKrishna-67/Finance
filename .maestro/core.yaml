@@ -144,20 +144,40 @@ env:
       id: person-row-Ravi Kumar
 - takeScreenshot: 12-home
 
-# The other tabs
+# The other tabs. Entries shows both entries of Ravi, and the filter keeps the payment.
+- tapOn:
+    id: tab-entries
+- assertVisible:
+    id: entries-count
+    text: '2'
+- assertVisible:
+    id: entries-given
+    text: ₹50,000
+- tapOn:
+    id: entries-type-paid
+- assertVisible:
+    id: entries-count
+    text: '1'
+- assertVisible:
+    id: entries-paid
+    text: ₹5,000
+- assertVisible: Ravi Kumar
+- takeScreenshot: 13-entries
+- tapOn:
+    id: entries-clear
 - tapOn:
     id: tab-backup
 - assertVisible:
     id: backup-last
     text: Not downloaded yet
-- takeScreenshot: 13-excel-and-backup
+- takeScreenshot: 14-excel-and-backup
 - tapOn:
     id: tab-settings
 - assertVisible:
     id: settings-lock
     checked: false
 - assertVisible: Reminders are blocked in phone settings.
-- takeScreenshot: 14-settings
+- takeScreenshot: 15-settings
 
 # After a restart the data is still there and the first run does not come back.
 - launchApp:
@@ -170,4 +190,4 @@ env:
     timeout: 60000
 - assertVisible:
     id: person-row-Ravi Kumar
-- takeScreenshot: 15-home-after-restart
+- takeScreenshot: 16-home-after-restart

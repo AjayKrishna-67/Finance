@@ -1,6 +1,7 @@
 import { read, utils } from 'xlsx';
 
 import { backupFileName, buildBackup } from '@/excel/backup';
+import { formatDate } from '@/domain/dates';
 import { SAVED_AT, allData } from '@/excel/testData';
 
 function rowsOf(bytes: Uint8Array, sheet: string): unknown[][] {
@@ -22,8 +23,20 @@ describe('buildBackup', () => {
     expect([...bytes.slice(0, 2)]).toEqual([0x50, 0x4b]);
   });
 
-  it('has the four sheets in order', () => {
-    expect(read(bytes).SheetNames).toEqual(['Summary', 'People', 'Entries', 'Info']);
+  it('has the five sheets in order', () => {
+    expect(read(bytes).SheetNames).toEqual(['Summary', 'All entries', 'People', 'Entries', 'Info']);
+  });
+
+  it("lists every entry newest first with the person's name, in words and rupees", () => {
+    const rows = rowsOf(bytes, 'All entries');
+    expect(rows[0]).toEqual(['Name', 'Date', 'Given', 'Paid', 'Mode', 'Note']);
+    expect(rows).toHaveLength(allData.entries.length + 1);
+    const dates = allData.entries.map((entry) => entry.date).sort().reverse();
+    expect(rows[1][1]).toBe(formatDate(dates[0]));
+    const shelf = rows.find((row) => row[5] === 'For the new shelf');
+    expect(shelf).toEqual(['Ravi Kumar', '22 Nov 2026', 20000, null, 'Cash', 'For the new shelf']);
+    const names = new Set(allData.people.map((person) => person.name));
+    for (const row of rows.slice(1)) expect(names.has(row[0] as string)).toBe(true);
   });
 
   it('sums up each person by name, then the total', () => {
@@ -78,6 +91,7 @@ describe('buildBackup', () => {
     expect(entries[0]).toEqual([
       'id',
       'person_id',
+      'person_name',
       'type',
       'amount',
       'date',
@@ -89,6 +103,7 @@ describe('buildBackup', () => {
     expect(entries[3]).toEqual([
       'r3',
       'p-ravi',
+      'Ravi Kumar',
       'given',
       20000,
       '2026-11-22',

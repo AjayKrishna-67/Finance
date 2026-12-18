@@ -7,7 +7,7 @@ import { colors, fonts } from '@/ui/theme';
 
 const BAR_HEIGHT = 64;
 
-/** Fills its third of the bar, with an ink line on top while its tab is open. */
+/** Fills its part of the bar, with an ink line on top while its tab is open. */
 function TabButton({
   children,
   onPress,
@@ -67,7 +67,8 @@ export default function TabsLayout() {
       }}
     >
       <Tabs.Screen name="index" options={tab('People', 'people', 'tab-people')} />
-      <Tabs.Screen name="backup" options={tab('Excel and backup', 'file', 'tab-backup')} />
+      <Tabs.Screen name="entries" options={tab('Entries', 'list', 'tab-entries')} />
+      <Tabs.Screen name="backup" options={tab('Excel', 'file', 'tab-backup')} />
       <Tabs.Screen name="settings" options={tab('Settings', 'settings', 'tab-settings')} />
     </Tabs>
   );

@@ -10,6 +10,7 @@ const FEATHER = {
   close: 'x',
   file: 'file-text',
   forward: 'chevron-right',
+  list: 'list',
   menu: 'more-vertical',
   people: 'users',
   plus: 'plus',
